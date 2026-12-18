@@ -25,6 +25,8 @@ export type Subject = {
   description: string | null;
   periodId: string | null;
   archivedAt: string | null;
+  /** "YYYY-MM-DD", when the student has set the exam date. */
+  examDate: string | null;
 };
 
 function fail(message: string, error: DbError): never {
@@ -55,7 +57,7 @@ export async function listSubjects(): Promise<Subject[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("subjects")
-    .select("id, name, code, description, period_id, archived_at")
+    .select("id, name, code, description, period_id, archived_at, exam_date")
     .eq("owner_id", user.id)
     .order("name");
   if (error) fail("Could not load your subjects.", error);
@@ -66,6 +68,7 @@ export async function listSubjects(): Promise<Subject[]> {
     description: row.description,
     periodId: row.period_id,
     archivedAt: row.archived_at,
+    examDate: row.exam_date,
   }));
 }
 

@@ -5,6 +5,7 @@ import type { Subject } from "@/lib/data/academic";
 import { DataError, type DbError, fail as failIn } from "@/lib/data/errors";
 import { MODEL_VERSION } from "@/lib/search/embedding-model";
 import { createClient } from "@/lib/supabase/server";
+import type { Familiarity, TopicStatus } from "@/lib/planner/estimate";
 import type { SyllabusUnit } from "@/lib/syllabus/parse";
 
 // Syllabus units and topics, and which pages of a subject's files cover each
@@ -23,6 +24,10 @@ export type SyllabusTopic = {
   title: string;
   /** False until the topic has been embedded in the browser. */
   matched: boolean;
+  status: TopicStatus;
+  familiarity: Familiarity | null;
+  /** The student's own time estimate in minutes, if they set one. */
+  estimateMinutes: number | null;
   /** Pages covering the topic, best first. */
   pages: TopicPage[];
 };
@@ -42,7 +47,7 @@ export async function getSubject(id: string): Promise<Subject | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("subjects")
-    .select("id, name, code, description, period_id, archived_at")
+    .select("id, name, code, description, period_id, archived_at, exam_date")
     .eq("owner_id", user.id)
     .eq("id", id)
     .maybeSingle();
@@ -55,6 +60,7 @@ export async function getSubject(id: string): Promise<Subject | null> {
     description: data.description,
     periodId: data.period_id,
     archivedAt: data.archived_at,
+    examDate: data.exam_date,
   };
 }
 
@@ -68,7 +74,7 @@ export async function getSyllabus(
     supabase
       .from("syllabus_units")
       .select(
-        "id, title, position, syllabus_topics(id, title, position, embedding_model)",
+        "id, title, position, syllabus_topics(id, title, position, embedding_model, status, familiarity, estimate_minutes)",
       )
       .eq("owner_id", user.id)
       .eq("subject_id", subjectId)
@@ -109,6 +115,9 @@ export async function getSyllabus(
         id: topic.id,
         title: topic.title,
         matched: topic.embedding_model === MODEL_VERSION,
+        status: topic.status as TopicStatus,
+        familiarity: topic.familiarity as Familiarity | null,
+        estimateMinutes: topic.estimate_minutes,
         pages: (pagesByTopic.get(topic.id) ?? []).sort(
           (a, b) => b.similarity - a.similarity,
         ),
