@@ -9,7 +9,7 @@ const PAPERS = 6;
 const MAX_MARKS = Math.max(...ROWS.map((row) => row.marks));
 
 /**
- * A preview of past-paper analytics (Milestone 4, not built yet): how often
+ * A picture of past-paper analytics: how often
  * each topic was asked, and for how many marks, across a subject's papers.
  */
 export function PapersPreview() {

@@ -10,12 +10,12 @@ import { Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 
 import { Logo } from "@/components/logo";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 import { HeaderActions, HeroActions } from "./_landing/auth-actions";
 import { CoveragePreview } from "./_landing/coverage-preview";
 import { PapersPreview } from "./_landing/papers-preview";
+import { PlanPreview } from "./_landing/plan-preview";
 import { SearchPreview } from "./_landing/search-preview";
 
 const serif = Instrument_Serif({
@@ -28,13 +28,13 @@ const serif = Instrument_Serif({
 export const metadata: Metadata = {
   title: { absolute: "Rewind · Find the page you remember" },
   description:
-    "Search your notes and past papers by what you remember, and see which syllabus topics your material covers. Free, private, and it runs in your browser.",
+    "Search your notes and past papers by what you remember, see which syllabus topics they cover and which ones exams ask, and get a day-by-day study plan. Free, private, and it runs in your browser.",
 };
 
 const STEPS = [
   {
     title: "Upload what you already have",
-    body: "Notes, slides, syllabi and past papers, as PDF or text. Text is pulled out page by page, right in your browser.",
+    body: "Notes, slides, syllabi and past papers, as PDFs, text or photos. Text is pulled out page by page, scans included, right in your browser.",
   },
   {
     title: "Search by what you remember",
@@ -43,6 +43,10 @@ const STEPS = [
   {
     title: "See what your syllabus covers",
     body: "Paste your syllabus and every topic links to the pages that cover it. Topics with nothing yet stand out.",
+  },
+  {
+    title: "Plan the days before the exam",
+    body: "Add exam dates and your free time. Rewind spreads the topics over the days you have, with revision at the end.",
   },
 ];
 
@@ -60,7 +64,7 @@ const PRINCIPLES: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: Coins,
     title: "Free to use",
-    body: "No paid AI behind the core features. Your library, search and syllabus coverage cost nothing to run.",
+    body: "No paid AI behind the core features. Your library, search, coverage and study plan cost nothing to run.",
   },
 ];
 
@@ -121,9 +125,9 @@ export default function Home() {
           <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 lg:py-24">
             <Eyebrow>How it works</Eyebrow>
             <h2 id="steps-heading" className={cn(H2, "mt-3 max-w-2xl")}>
-              From scattered files to answers in three steps
+              From scattered files to a plan in four steps
             </h2>
-            <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+            <ol className="mt-12 grid gap-10 sm:grid-cols-2 md:gap-8 lg:grid-cols-4">
               {STEPS.map((step, index) => (
                 <li key={step.title} className="border-t pt-6">
                   <span
@@ -176,24 +180,19 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Past papers (next milestone) */}
+        {/* Past papers */}
         <section aria-labelledby="papers-heading" className="bg-muted/40">
           <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-28">
             <div className="lg:order-2">
-              <div className="flex items-center gap-2.5">
-                <Eyebrow>Past papers</Eyebrow>
-                <Badge variant="outline" className="bg-background">
-                  Coming next
-                </Badge>
-              </div>
+              <Eyebrow>Past papers</Eyebrow>
               <h2 id="papers-heading" className={cn(H2, "mt-3")}>
                 Past papers, read as evidence.
               </h2>
               <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-                Rewind will pull each question out of your previous-year papers
-                and link it to your syllabus. You&apos;ll see which topics come
-                up, how often and for how many marks, with every number traced
-                back to the original question. History, not predictions.
+                Rewind pulls each question out of your previous-year papers and
+                links it to your syllabus. You see which topics come up, how
+                often and for how many marks, with every number traced back to
+                the original question. History, not predictions.
               </p>
             </div>
             <div className="lg:order-1">
@@ -202,8 +201,40 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Study plan */}
+        <section aria-labelledby="plan-heading">
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-28">
+            <div>
+              <Eyebrow>Study plan</Eyebrow>
+              <h2 id="plan-heading" className={cn(H2, "mt-3")}>
+                A plan that fits the days you actually have.
+              </h2>
+              <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
+                Tell Rewind when your exams are and how much time you have. It
+                works out what to study each day, and shows you plainly when
+                something won&apos;t fit.
+              </p>
+              <ul className="mt-8 flex flex-col gap-4">
+                {[
+                  "Each topic's time is estimated from your material, how well you know it and how often it's asked.",
+                  "Revision is kept for the days just before each exam.",
+                  "Miss a day or move a session, and the plan fits the rest around it.",
+                ].map((point) => (
+                  <li key={point} className="flex gap-3">
+                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <Check aria-hidden className="size-3.5" />
+                    </span>
+                    <span className="leading-relaxed">{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <PlanPreview />
+          </div>
+        </section>
+
         {/* Principles */}
-        <section aria-labelledby="principles-heading">
+        <section aria-labelledby="principles-heading" className="border-t">
           <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 lg:py-24">
             <h2
               id="principles-heading"
