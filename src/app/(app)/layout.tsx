@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/sonner";
 import { requireUser } from "@/lib/auth";
 
+import { IndexStatus } from "./index-status";
 import { NavLinks } from "./nav-links";
 import { UserMenu } from "./user-menu";
 
@@ -37,6 +38,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         {children}
       </main>
+      <IndexStatus />
       <Toaster position="bottom-right" />
     </div>
   );
