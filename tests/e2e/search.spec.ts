@@ -41,6 +41,33 @@ test("find a page by its words and open it at that page", async ({ page }) => {
 
   // Filters narrow results; an unmatched type shows a helpful empty state.
   await page.goto("/search?q=decomposition&kind=pyq");
-  await expect(page.getByText("No matches for “decomposition”")).toBeVisible();
+  await expect(
+    page.getByText("No pages contain the words “decomposition”"),
+  ).toBeVisible();
   await expect(page.getByLabel("Type")).toHaveValue("pyq");
+});
+
+test("find a page by describing it in other words", async ({ page }) => {
+  // The first run downloads the search model (~34 MB).
+  test.setTimeout(120_000);
+  await signUp(page);
+  await page.getByRole("link", { name: "Library" }).click();
+  const dialog = await upload(page, [
+    { name: "dbms-notes.pdf", mimeType: "application/pdf", buffer: notesPdf },
+  ]);
+  await dialog.getByRole("button", { name: "Done" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: /Indexing|Downloading/ }),
+  ).toBeHidden({ timeout: 90_000 });
+
+  // None of these words appear in the notes.
+  await page.goto("/search?q=splitting+a+table+without+losing+data");
+  await expect(page.getByText(/No pages contain the words/)).toBeVisible();
+
+  const related = page.getByRole("region", { name: "Related by meaning" });
+  const result = related.getByRole("link", { name: /Page 2/ });
+  await expect(result).toBeVisible({ timeout: 60_000 });
+  await expect(result).toContainText("lossless decomposition");
+  await result.click();
+  await expect(page).toHaveURL(/\/library\/[0-9a-f-]{36}#page-2$/);
 });
