@@ -1,13 +1,17 @@
 import { expect, type Page } from "@playwright/test";
 
-/** Signs up a fresh account in the browser and waits for the app to load. */
+/**
+ * Signs up a fresh account in the browser, checks it lands on Today, then
+ * opens Subjects, where most flows start.
+ */
 export async function signUp(page: Page): Promise<string> {
   const email = `e2e-${crypto.randomUUID()}@example.test`;
   await page.goto("/signup");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("e2e-password-123");
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/subjects$/);
+  await expect(page).toHaveURL(/\/today$/);
+  await page.goto("/subjects");
   return email;
 }
 
