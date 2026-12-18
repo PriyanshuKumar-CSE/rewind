@@ -3,3 +3,4 @@ node_modules
 package-lock.json
 supabase/.temp
 src/components/ui
+supabase/config.jsonc
