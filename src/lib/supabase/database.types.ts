@@ -76,6 +76,7 @@ export type Database = {
           owner_id: string;
           page_number: number;
           resource_id: string;
+          search_vector: unknown;
         };
         ComputedFields: never;
         Insert: {
@@ -85,6 +86,7 @@ export type Database = {
           owner_id?: string;
           page_number: number;
           resource_id: string;
+          search_vector?: never;
         };
         Update: {
           content?: string;
@@ -93,6 +95,7 @@ export type Database = {
           owner_id?: string;
           page_number?: number;
           resource_id?: string;
+          search_vector?: never;
         };
         Relationships: [
           {
@@ -115,6 +118,7 @@ export type Database = {
           mime_type: string;
           owner_id: string;
           page_count: number | null;
+          search_vector: unknown;
           size_bytes: number;
           status: string;
           status_message: string | null;
@@ -134,6 +138,7 @@ export type Database = {
           mime_type: string;
           owner_id?: string;
           page_count?: number | null;
+          search_vector?: never;
           size_bytes: number;
           status?: string;
           status_message?: string | null;
@@ -152,6 +157,7 @@ export type Database = {
           mime_type?: string;
           owner_id?: string;
           page_count?: number | null;
+          search_vector?: never;
           size_bytes?: number;
           status?: string;
           status_message?: string | null;
@@ -220,7 +226,20 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      search_library: {
+        Args: {
+          kind_filter?: string;
+          result_limit?: number;
+          search_query: string;
+          subject_filter?: string;
+        };
+        Returns: {
+          page_number: number;
+          rank: number;
+          resource_id: string;
+          snippet: string;
+        }[];
+      };
     };
     Enums: {
       [_ in never]: never;
