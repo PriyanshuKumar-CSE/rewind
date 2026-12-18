@@ -71,3 +71,31 @@ topic within 0.02 of that best match, with a floor of 0.80. On the sample,
 every passage went to the right topic, and topics without material
 ("RAID levels") correctly showed none. Only files assigned to the subject
 count towards its coverage.
+
+## Addendum: past-paper questions (2026-12-19)
+
+Questions are drafted from a past paper's extracted text by a deterministic
+parser (`src/lib/papers/extract.ts`): numbering such as "1.", "Q.1" and
+"11. (a) (i)", "Part A"/"Section B" headings, and marks such as "(13)",
+"[10]" or "5M". The exam year and session are read only when stated plainly
+(for example "NOVEMBER/DECEMBER 2023"); a regulation year is not an exam
+year, and conflicting years leave it empty. Nothing is saved until the
+student reviews the draft, and analytics use only saved questions.
+
+Questions are embedded as plain text and matched to topics the same way
+passages are: best topic plus any within 0.02, with a floor of 0.80. A
+student's own choice of topic replaces the automatic match.
+
+Repeated questions are only suggested. Embeddings alone over-match within a
+topic ("Explain BCNF" vs "Explain 3NF" scored 0.915, while a genuine
+rewording scored 0.83). So a pair is suggested when the two are at least
+0.88 similar and share at least 30% of their content words (question verbs
+such as "explain" removed), or when they are 0.95 similar. Suggestions are
+never merged and never change any count.
+
+The study priority is 50% how often a topic was asked (share of reviewed
+papers), 30% whether it was asked in the latest three dated papers, and 20%
+its known marks relative to the most-examined topic. A factor that can't be
+measured (no dated papers, no marks) is left out and the weights are
+rescaled. The priority is withheld until three papers have been reviewed,
+and it is described as a summary of past papers, never as a prediction.
