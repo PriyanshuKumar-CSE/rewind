@@ -1,95 +1,269 @@
-import Link from "next/link";
 import {
-  BookOpenText,
-  CalendarClock,
-  FileSearch,
+  Check,
+  Coins,
   type LucideIcon,
-  ScrollText,
+  MonitorSmartphone,
+  ShieldCheck,
 } from "lucide-react";
+import type { Metadata } from "next";
+import { Instrument_Serif } from "next/font/google";
+import Link from "next/link";
 
-import { buttonVariants } from "@/components/ui/button";
+import { Logo } from "@/components/logo";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
-type Capability = {
-  icon: LucideIcon;
-  title: string;
-  description: string;
+import { HeaderActions, HeroActions } from "./_landing/auth-actions";
+import { CoveragePreview } from "./_landing/coverage-preview";
+import { PapersPreview } from "./_landing/papers-preview";
+import { SearchPreview } from "./_landing/search-preview";
+
+const serif = Instrument_Serif({
+  weight: "400",
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+  variable: "--font-instrument",
+});
+
+export const metadata: Metadata = {
+  title: { absolute: "Rewind · Find the page you remember" },
+  description:
+    "Search your notes and past papers by what you remember, and see which syllabus topics your material covers. Free, private, and it runs in your browser.",
 };
 
-const capabilities: Capability[] = [
+const STEPS = [
   {
-    icon: FileSearch,
-    title: "Find it by what you remember",
-    description:
-      "Search your notes and PDFs by meaning, not just filenames. Every result shows the passage and page it came from.",
+    title: "Upload what you already have",
+    body: "Notes, slides, syllabi and past papers, as PDF or text. Text is pulled out page by page, right in your browser.",
   },
   {
-    icon: BookOpenText,
-    title: "Organise around your syllabus",
-    description:
-      "Break each subject into units and topics, then see every resource and question connected to a topic.",
+    title: "Search by what you remember",
+    body: "Type a word, or describe the idea in your own words. Results open on the exact page and show why they matched.",
   },
   {
-    icon: ScrollText,
-    title: "Read your past papers as evidence",
-    description:
-      "See how often a topic appeared, when and for how many marks, with a link to every original question. History, not predictions.",
-  },
-  {
-    icon: CalendarClock,
-    title: "Plan the time you actually have",
-    description:
-      "Turn your exam date and available hours into a realistic schedule you can adjust as you go.",
+    title: "See what your syllabus covers",
+    body: "Paste your syllabus and every topic links to the pages that cover it. Topics with nothing yet stand out.",
   },
 ];
 
+const PRINCIPLES: { icon: LucideIcon; title: string; body: string }[] = [
+  {
+    icon: ShieldCheck,
+    title: "Private by default",
+    body: "Files are stored privately, and the database itself checks that only you can open your notes, files and search results.",
+  },
+  {
+    icon: MonitorSmartphone,
+    title: "Runs on your device",
+    body: "Text extraction and the search model run in your browser, so your notes are never sent to an AI service.",
+  },
+  {
+    icon: Coins,
+    title: "Free to use",
+    body: "No paid AI behind the core features. Your library, search and syllabus coverage cost nothing to run.",
+  },
+];
+
+/** Section headings share one serif style. */
+const H2 = "font-serif text-4xl leading-[1.05] tracking-tight sm:text-5xl";
+
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="text-sm font-medium tracking-wide text-primary">{children}</p>
+  );
+}
+
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-6 py-16 sm:py-24">
-      <header className="max-w-2xl">
-        <p className="text-sm font-medium text-primary">Rewind</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-          Your semester&apos;s notes, papers and plans in one connected
-          workspace.
-        </h1>
-        <p className="mt-4 text-base text-pretty text-muted-foreground sm:text-lg">
-          Rewind turns scattered academic resources and previous-year question
-          papers into searchable knowledge, evidence-backed exam insights and
-          realistic study plans. The core features work without any paid AI
-          service.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/signup" className={buttonVariants({ size: "lg" })}>
-            Create an account
-          </Link>
-          <Link
-            href="/login"
-            className={buttonVariants({ size: "lg", variant: "outline" })}
-          >
-            Sign in
-          </Link>
-        </div>
+    <div className={cn(serif.variable, "flex flex-1 flex-col")}>
+      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+        <Link href="/" className="rounded-md text-[1.05rem]">
+          <Logo />
+        </Link>
+        <HeaderActions />
       </header>
 
-      <section aria-labelledby="capabilities-heading" className="mt-14">
-        <h2 id="capabilities-heading" className="sr-only">
-          What Rewind does
-        </h2>
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {capabilities.map(({ icon: Icon, title, description }) => (
-            <li key={title} className="rounded-xl border bg-card p-5">
-              <Icon aria-hidden className="size-5 text-primary" />
-              <h3 className="mt-3 font-medium">{title}</h3>
-              <p className="mt-1.5 text-sm text-muted-foreground">
-                {description}
+      <main className="flex-1">
+        {/* Hero */}
+        <section className="relative isolate overflow-hidden">
+          <div
+            aria-hidden
+            className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] [background-size:100%_2.25rem] [mask-image:radial-gradient(ellipse_80%_70%_at_30%_10%,black,transparent_75%)] opacity-70"
+          />
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-5 pt-12 pb-20 sm:px-8 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:pt-20 lg:pb-28">
+            <div className="animate-in duration-700 fill-mode-both fade-in slide-in-from-bottom-3">
+              <Eyebrow>Academic memory for students</Eyebrow>
+              <h1 className="mt-4 font-serif text-[2.9rem] leading-[1.02] tracking-tight text-balance sm:text-6xl lg:text-[4.4rem]">
+                Find the page you <em className="text-primary">remember</em>,
+                not the file you lost.
+              </h1>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-pretty text-muted-foreground">
+                Rewind reads your notes and past papers, lets you search them in
+                your own words, and maps everything to your syllabus, so you can
+                see what&apos;s covered and what isn&apos;t.
               </p>
-            </li>
-          ))}
-        </ul>
-      </section>
+              <HeroActions className="mt-9" />
+              <p className="mt-5 text-sm text-muted-foreground">
+                Free to use · Your files stay private
+              </p>
+            </div>
+            <div className="animate-in delay-150 duration-700 fill-mode-both fade-in slide-in-from-bottom-4">
+              <SearchPreview />
+            </div>
+          </div>
+        </section>
 
-      <p className="mt-14 text-sm text-muted-foreground">
-        Rewind is in early development. Uploads and search are coming next.
-      </p>
-    </main>
+        {/* How it works */}
+        <section
+          aria-labelledby="steps-heading"
+          className="border-y bg-card/60"
+        >
+          <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 lg:py-24">
+            <Eyebrow>How it works</Eyebrow>
+            <h2 id="steps-heading" className={cn(H2, "mt-3 max-w-2xl")}>
+              From scattered files to answers in three steps
+            </h2>
+            <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+              {STEPS.map((step, index) => (
+                <li key={step.title} className="border-t pt-6">
+                  <span
+                    aria-hidden
+                    className="font-serif text-4xl text-primary tabular-nums"
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="mt-3 text-lg font-semibold tracking-tight">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 leading-relaxed text-muted-foreground">
+                    {step.body}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Syllabus coverage */}
+        <section aria-labelledby="coverage-heading">
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-28">
+            <div>
+              <Eyebrow>Syllabus coverage</Eyebrow>
+              <h2 id="coverage-heading" className={cn(H2, "mt-3")}>
+                Know what you haven&apos;t covered, before the exam does.
+              </h2>
+              <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
+                Your syllabus becomes a checklist that fills itself in. Every
+                topic connects to the pages in your notes and papers that
+                explain it.
+              </p>
+              <ul className="mt-8 flex flex-col gap-4">
+                {[
+                  "Paste the syllabus. Units and topics are drafted for you to check.",
+                  "Each topic links straight to the pages that cover it.",
+                  "Topics with no material are flagged, so revision starts with the gaps.",
+                ].map((point) => (
+                  <li key={point} className="flex gap-3">
+                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <Check aria-hidden className="size-3.5" />
+                    </span>
+                    <span className="leading-relaxed">{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <CoveragePreview />
+          </div>
+        </section>
+
+        {/* Past papers (next milestone) */}
+        <section aria-labelledby="papers-heading" className="bg-muted/40">
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-28">
+            <div className="lg:order-2">
+              <div className="flex items-center gap-2.5">
+                <Eyebrow>Past papers</Eyebrow>
+                <Badge variant="outline" className="bg-background">
+                  Coming next
+                </Badge>
+              </div>
+              <h2 id="papers-heading" className={cn(H2, "mt-3")}>
+                Past papers, read as evidence.
+              </h2>
+              <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
+                Rewind will pull each question out of your previous-year papers
+                and link it to your syllabus. You&apos;ll see which topics come
+                up, how often and for how many marks, with every number traced
+                back to the original question. History, not predictions.
+              </p>
+            </div>
+            <div className="lg:order-1">
+              <PapersPreview />
+            </div>
+          </div>
+        </section>
+
+        {/* Principles */}
+        <section aria-labelledby="principles-heading">
+          <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 lg:py-24">
+            <h2
+              id="principles-heading"
+              className={cn(H2, "max-w-2xl text-balance")}
+            >
+              Built to be trusted with a semester of work
+            </h2>
+            <ul className="mt-12 grid gap-8 md:grid-cols-3">
+              {PRINCIPLES.map(({ icon: Icon, title, body }) => (
+                <li key={title}>
+                  <span className="flex size-10 items-center justify-center rounded-xl border bg-card text-primary shadow-xs">
+                    <Icon aria-hidden className="size-5" />
+                  </span>
+                  <h3 className="mt-4 font-semibold tracking-tight">{title}</h3>
+                  <p className="mt-1.5 leading-relaxed text-muted-foreground">
+                    {body}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Closing call to action */}
+        <section aria-labelledby="cta-heading" className="px-5 pb-20 sm:px-8">
+          <div className="relative isolate mx-auto w-full max-w-6xl overflow-hidden rounded-3xl bg-primary px-6 py-16 text-primary-foreground sm:px-12 sm:py-20">
+            <div
+              aria-hidden
+              className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:100%_2.25rem] opacity-[0.07]"
+            />
+            <h2
+              id="cta-heading"
+              className="max-w-2xl font-serif text-4xl leading-[1.05] tracking-tight text-balance sm:text-5xl"
+            >
+              Your next exam starts with what you already have.
+            </h2>
+            <p className="mt-4 max-w-xl text-lg text-primary-foreground/80">
+              Upload a few PDFs and search them in under a minute.
+            </p>
+            <HeroActions className="mt-8" tone="inverse" />
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <div className="flex items-center gap-3">
+            <Logo className="text-foreground" />
+            <span>Made for students, at zero cost.</span>
+          </div>
+          <nav aria-label="Account" className="flex gap-5">
+            <Link href="/login" className="hover:text-foreground">
+              Sign in
+            </Link>
+            <Link href="/signup" className="hover:text-foreground">
+              Create an account
+            </Link>
+          </nav>
+        </div>
+      </footer>
+    </div>
   );
 }
