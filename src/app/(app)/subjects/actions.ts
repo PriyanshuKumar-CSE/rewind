@@ -1,11 +1,8 @@
 "use server";
 
-import { refresh } from "next/cache";
-
 import {
   createPeriod,
   createSubject,
-  DataError,
   deletePeriod,
   deleteSubject,
   setSubjectArchived,
@@ -16,9 +13,9 @@ import {
   errorState,
   type FormState,
   readFields,
-  successState,
   validationError,
 } from "@/lib/form-state";
+import { runMutation } from "@/lib/run-mutation";
 import {
   idSchema,
   periodSchema,
@@ -27,22 +24,6 @@ import {
 
 const SUBJECT_FIELDS = ["name", "code", "description", "periodId"] as const;
 const PERIOD_FIELDS = ["name", "startsOn", "endsOn"] as const;
-
-/** Runs a mutation, converting known data errors into form errors. */
-async function run(
-  work: () => Promise<void>,
-  success: string,
-  values?: FormState["values"],
-): Promise<FormState> {
-  try {
-    await work();
-  } catch (error) {
-    if (error instanceof DataError) return errorState(error.message, values);
-    throw error;
-  }
-  refresh();
-  return successState(success);
-}
 
 function parseId(formData: FormData): string | null {
   const parsed = idSchema.safeParse(formData.get("id"));
@@ -61,13 +42,17 @@ export async function saveSubject(
   if (rawId) {
     const id = parseId(formData);
     if (!id) return errorState("This subject no longer exists.");
-    return run(
+    return runMutation(
       () => updateSubject(id, parsed.data),
       "Subject updated.",
       values,
     );
   }
-  return run(() => createSubject(parsed.data), "Subject created.", values);
+  return runMutation(
+    () => createSubject(parsed.data),
+    "Subject created.",
+    values,
+  );
 }
 
 export async function archiveSubject(
@@ -77,7 +62,7 @@ export async function archiveSubject(
   const id = parseId(formData);
   if (!id) return errorState("This subject no longer exists.");
   const archive = formData.get("archive") === "true";
-  return run(
+  return runMutation(
     () => setSubjectArchived(id, archive),
     archive ? "Subject archived." : "Subject restored.",
   );
@@ -89,7 +74,7 @@ export async function removeSubject(
 ): Promise<FormState> {
   const id = parseId(formData);
   if (!id) return errorState("This subject no longer exists.");
-  return run(() => deleteSubject(id), "Subject deleted.");
+  return runMutation(() => deleteSubject(id), "Subject deleted.");
 }
 
 export async function savePeriod(
@@ -104,13 +89,17 @@ export async function savePeriod(
   if (rawId) {
     const id = parseId(formData);
     if (!id) return errorState("This semester no longer exists.");
-    return run(
+    return runMutation(
       () => updatePeriod(id, parsed.data),
       "Semester updated.",
       values,
     );
   }
-  return run(() => createPeriod(parsed.data), "Semester created.", values);
+  return runMutation(
+    () => createPeriod(parsed.data),
+    "Semester created.",
+    values,
+  );
 }
 
 export async function removePeriod(
@@ -119,7 +108,7 @@ export async function removePeriod(
 ): Promise<FormState> {
   const id = parseId(formData);
   if (!id) return errorState("This semester no longer exists.");
-  return run(
+  return runMutation(
     () => deletePeriod(id),
     "Semester deleted. Its subjects were kept.",
   );
