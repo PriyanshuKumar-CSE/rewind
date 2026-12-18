@@ -2,18 +2,32 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { listPeriods, listSubjects } from "@/lib/data/academic";
+import {
+  listPeriods,
+  listSubjectStats,
+  listSubjects,
+} from "@/lib/data/academic";
+import { getToday } from "@/lib/today";
 
 import { SubjectsBoard } from "./subjects-board";
 
 export const metadata: Metadata = { title: "Subjects" };
 
 async function SubjectsData() {
-  const [periods, subjects] = await Promise.all([
+  const [periods, subjects, stats, today] = await Promise.all([
     listPeriods(),
     listSubjects(),
+    listSubjectStats(),
+    getToday(),
   ]);
-  return <SubjectsBoard periods={periods} subjects={subjects} />;
+  return (
+    <SubjectsBoard
+      periods={periods}
+      subjects={subjects}
+      stats={Object.fromEntries(stats)}
+      today={today}
+    />
+  );
 }
 
 function SubjectsSkeleton() {

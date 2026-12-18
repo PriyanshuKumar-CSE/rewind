@@ -179,3 +179,44 @@ export async function deleteSubject(id: string): Promise<void> {
     .eq("owner_id", user.id);
   if (error || count === 0) fail("Could not delete the subject.", error);
 }
+
+export type SubjectStats = {
+  topics: number;
+  topicsDone: number;
+  files: number;
+};
+
+/** Topic progress and file counts for each subject, keyed by subject id. */
+export async function listSubjectStats(): Promise<Map<string, SubjectStats>> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const [topics, files] = await Promise.all([
+    supabase
+      .from("syllabus_topics")
+      .select("subject_id, status")
+      .eq("owner_id", user.id)
+      .limit(5000),
+    supabase
+      .from("resources")
+      .select("subject_id")
+      .eq("owner_id", user.id)
+      .is("archived_at", null)
+      .not("subject_id", "is", null)
+      .limit(5000),
+  ]);
+  if (topics.error) fail("Could not load your subjects.", topics.error);
+  if (files.error) fail("Could not load your subjects.", files.error);
+
+  const stats = new Map<string, SubjectStats>();
+  const entry = (id: string) => {
+    if (!stats.has(id)) stats.set(id, { topics: 0, topicsDone: 0, files: 0 });
+    return stats.get(id)!;
+  };
+  for (const row of topics.data) {
+    const s = entry(row.subject_id);
+    s.topics += 1;
+    if (row.status === "done") s.topicsDone += 1;
+  }
+  for (const row of files.data) entry(row.subject_id!).files += 1;
+  return stats;
+}

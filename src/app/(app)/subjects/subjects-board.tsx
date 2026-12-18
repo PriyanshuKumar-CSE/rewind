@@ -23,7 +23,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { Period, Subject } from "@/lib/data/academic";
+import type { Period, Subject, SubjectStats } from "@/lib/data/academic";
+import { daysBetween, type IsoDate } from "@/lib/planner/dates";
 import { initialFormState } from "@/lib/form-state";
 
 import { archiveSubject, removePeriod, removeSubject } from "./actions";
@@ -58,9 +59,13 @@ function formatRange(period: Period): string | null {
 export function SubjectsBoard({
   periods,
   subjects,
+  stats,
+  today,
 }: {
   periods: Period[];
   subjects: Subject[];
+  stats: Record<string, SubjectStats>;
+  today: IsoDate;
 }) {
   const [dialog, setDialog] = useState<ActiveDialog | null>(null);
   // Bumped on every open so each dialog mounts with fresh form state.
@@ -98,6 +103,8 @@ export function SubjectsBoard({
     <SubjectCard
       key={subject.id}
       subject={subject}
+      stats={stats[subject.id]}
+      today={today}
       busy={archivePending}
       onEdit={() => open({ kind: "edit-subject", subject })}
       onDelete={() => open({ kind: "delete-subject", subject })}
@@ -319,6 +326,8 @@ export function SubjectsBoard({
 
 type SubjectCardProps = {
   subject: Subject;
+  stats: SubjectStats | undefined;
+  today: IsoDate;
   busy: boolean;
   onEdit: () => void;
   onDelete: () => void;
@@ -327,6 +336,8 @@ type SubjectCardProps = {
 
 function SubjectCard({
   subject,
+  stats,
+  today,
   busy,
   onEdit,
   onDelete,
@@ -353,6 +364,7 @@ function SubjectCard({
             {subject.description}
           </p>
         )}
+        <SubjectFacts subject={subject} stats={stats} today={today} />
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -388,5 +400,62 @@ function SubjectCard({
         </DropdownMenuContent>
       </DropdownMenu>
     </li>
+  );
+}
+
+function SubjectFacts({
+  subject,
+  stats,
+  today,
+}: {
+  subject: Subject;
+  stats: SubjectStats | undefined;
+  today: IsoDate;
+}) {
+  const days =
+    subject.examDate !== null ? daysBetween(today, subject.examDate) : null;
+  const share =
+    stats && stats.topics > 0
+      ? Math.round((stats.topicsDone / stats.topics) * 100)
+      : null;
+  const facts = [
+    stats?.files
+      ? `${stats.files} ${stats.files === 1 ? "file" : "files"}`
+      : "No files",
+    stats?.topics
+      ? `${stats.topicsDone}/${stats.topics} topics done`
+      : "No syllabus",
+  ];
+  return (
+    <div className="mt-3">
+      {share !== null && (
+        <div
+          className="mb-2 h-1 overflow-hidden rounded-full bg-muted"
+          aria-hidden
+        >
+          <div
+            className="h-full rounded-full bg-success"
+            style={{ width: `${share}%` }}
+          />
+        </div>
+      )}
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+        {days !== null && days >= 0 && !subject.archivedAt && (
+          <Badge
+            variant="outline"
+            className={
+              days <= 7 ? "border-warning/60 bg-warning/10" : undefined
+            }
+          >
+            {days === 0
+              ? "Exam today"
+              : days === 1
+                ? "Exam tomorrow"
+                : `Exam in ${days} days`}
+          </Badge>
+        )}
+        {facts.join(" · ")}
+      </p>
+    </div>
   );
 }
