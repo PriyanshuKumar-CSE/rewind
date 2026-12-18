@@ -293,6 +293,7 @@ export type Database = {
           id: string;
           kind: string;
           mime_type: string;
+          ocr_model: string | null;
           owner_id: string;
           page_count: number | null;
           search_vector: unknown;
@@ -314,6 +315,7 @@ export type Database = {
           id?: string;
           kind?: string;
           mime_type: string;
+          ocr_model?: string | null;
           owner_id?: string;
           page_count?: number | null;
           search_vector?: never;
@@ -334,6 +336,7 @@ export type Database = {
           id?: string;
           kind?: string;
           mime_type?: string;
+          ocr_model?: string | null;
           owner_id?: string;
           page_count?: number | null;
           search_vector?: never;
