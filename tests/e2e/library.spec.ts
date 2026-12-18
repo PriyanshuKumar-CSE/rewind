@@ -110,6 +110,8 @@ test("upload, read, edit, open and delete a resource", async ({ page }) => {
 test("another account cannot see or open someone else's resource", async ({
   browser,
 }) => {
+  // Two sign-ups and an upload.
+  test.setTimeout(60_000);
   const owner = await browser.newPage();
   await signUp(owner);
   await owner.goto("/library");

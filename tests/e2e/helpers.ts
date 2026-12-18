@@ -10,7 +10,8 @@ export async function signUp(page: Page): Promise<string> {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("e2e-password-123");
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/today$/);
+  // The first sign-in renders Today, which can take a while on a cold dev server.
+  await expect(page).toHaveURL(/\/today$/, { timeout: 20_000 });
   await page.goto("/subjects");
   return email;
 }
