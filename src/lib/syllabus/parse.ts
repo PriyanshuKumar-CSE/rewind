@@ -43,33 +43,40 @@ const TRAILING_HOURS =
 /** Separators between topics written on one line. */
 const TOPIC_SEPARATORS = /\s+[–—-]\s+|\s*[;•·▪●]\s*|(?<=[a-z)])\.\s+(?=[A-Z])/;
 
-function isAllCaps(text: string): boolean {
+const SMALL_WORDS = new Set([
+  "and",
+  "or",
+  "of",
+  "the",
+  "in",
+  "to",
+  "for",
+  "a",
+  "an",
+  "on",
+  "with",
+]);
+
+/**
+ * Shouting headings ("RELATIONAL DATABASES", "INTRODUCTION") are worth
+ * softening; acronyms ("BCNF", "ACID") are not.
+ */
+function isShouting(text: string): boolean {
   const letters = text.replace(/[^\p{L}]/gu, "");
-  return letters.length > 3 && letters === letters.toUpperCase();
+  if (letters.length < 4 || letters !== letters.toUpperCase()) return false;
+  return /\s/.test(text.trim()) || letters.length > 6;
 }
 
+/** Title case that keeps short words such as "SQL" or "ER" in capitals. */
 function titleCase(text: string): string {
-  const small = new Set([
-    "and",
-    "or",
-    "of",
-    "the",
-    "in",
-    "to",
-    "for",
-    "a",
-    "an",
-    "on",
-    "with",
-  ]);
   return text
-    .toLowerCase()
     .split(" ")
-    .map((word, i) =>
-      i > 0 && small.has(word)
-        ? word
-        : word.charAt(0).toUpperCase() + word.slice(1),
-    )
+    .map((word, i) => {
+      const lower = word.toLowerCase();
+      if (i > 0 && SMALL_WORDS.has(lower)) return lower;
+      if (word.replace(/[^\p{L}]/gu, "").length <= 3) return word;
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
     .join(" ");
 }
 
@@ -80,7 +87,7 @@ function tidy(text: string, max: number): string {
     .replace(/^(\(?[0-9a-z]{1,2}[.)]|\d+(\.\d+)+)\s+/i, "")
     .replace(/[\s.,;:–—-]+$/, "")
     .trim();
-  if (isAllCaps(clean)) clean = titleCase(clean);
+  if (isShouting(clean)) clean = titleCase(clean);
   return clean.slice(0, max).trim();
 }
 

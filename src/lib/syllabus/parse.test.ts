@@ -96,6 +96,20 @@ a) Views`;
     expect(parseSyllabus("   ")).toEqual([]);
   });
 
+  it("softens shouting headings but keeps acronyms", () => {
+    expect(
+      parseSyllabus(
+        "UNIT 1 SQL FUNDAMENTALS OF DATABASES\nBCNF – ACID PROPERTIES – RAID\nUNIT 2 INTRODUCTION",
+      ),
+    ).toEqual([
+      {
+        title: "Unit 1: SQL Fundamentals of Databases",
+        topics: ["BCNF", "Acid Properties", "RAID"],
+      },
+      { title: "Unit 2: Introduction", topics: [] },
+    ]);
+  });
+
   it("keeps a unit with no name or topics", () => {
     expect(parseSyllabus("UNIT IV 9")).toEqual([
       { title: "Unit 4", topics: [] },
