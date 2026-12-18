@@ -30,6 +30,7 @@ import type { Subject } from "@/lib/data/academic";
 import type { Resource } from "@/lib/data/resources";
 import { formatBytes } from "@/lib/resources/files";
 import { processResource } from "@/lib/resources/upload";
+import { runIndexing } from "@/lib/search/background-index";
 import { createClient } from "@/lib/supabase/client";
 import { RESOURCE_KIND_LABELS } from "@/lib/validation/resources";
 
@@ -95,6 +96,7 @@ export function LibraryView({ items, subjects, subjectFilter }: Props) {
         );
       }
       router.refresh();
+      void runIndexing();
     });
   };
 

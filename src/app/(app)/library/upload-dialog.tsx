@@ -33,6 +33,7 @@ import {
   formatBytes,
 } from "@/lib/resources/files";
 import { type UploadResult, uploadResource } from "@/lib/resources/upload";
+import { runIndexing } from "@/lib/search/background-index";
 import { createClient } from "@/lib/supabase/client";
 import {
   RESOURCE_KIND_LABELS,
@@ -131,6 +132,7 @@ export function UploadDialog({
     }
     setRunning(false);
     router.refresh();
+    void runIndexing();
   }
 
   return (
