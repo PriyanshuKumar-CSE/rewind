@@ -248,6 +248,7 @@ export type Database = {
         Row: {
           content: string;
           created_at: string;
+          edited_at: string | null;
           id: string;
           owner_id: string;
           page_number: number;
@@ -258,6 +259,7 @@ export type Database = {
         Insert: {
           content: string;
           created_at?: string;
+          edited_at?: string | null;
           id?: string;
           owner_id?: string;
           page_number: number;
@@ -267,6 +269,7 @@ export type Database = {
         Update: {
           content?: string;
           created_at?: string;
+          edited_at?: string | null;
           id?: string;
           owner_id?: string;
           page_number?: number;
@@ -489,6 +492,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      correct_page_text: {
+        Args: {
+          new_content: string;
+          target_page: number;
+          target_resource: string;
+        };
+        Returns: undefined;
+      };
       match_chunks: {
         Args: {
           kind_filter?: string;
