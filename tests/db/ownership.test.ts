@@ -1,39 +1,12 @@
 // Ownership isolation tests against a real local Supabase database.
 // Run with `npm run test:db` after `npm run db:start`.
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import type { Database } from "../../src/lib/supabase/database.types";
-
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-type Client = SupabaseClient<Database>;
-
-function newClient(): Client {
-  if (!url || !key)
-    throw new Error("Supabase env vars missing; see .env.example");
-  return createClient<Database>(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
-
-async function signedInUser(): Promise<{ client: Client; id: string }> {
-  const client = newClient();
-  const email = `test-${crypto.randomUUID()}@example.test`;
-  const { data, error } = await client.auth.signUp({
-    email,
-    password: "test-password-123",
-  });
-  if (error || !data.user || !data.session) {
-    throw new Error(`Sign-up failed: ${error?.message ?? "no session"}`);
-  }
-  return { client, id: data.user.id };
-}
+import { newClient, signedInUser, type TestUser } from "./helpers";
 
 describe("row-level security: semesters and subjects", () => {
-  let alice: { client: Client; id: string };
-  let bob: { client: Client; id: string };
+  let alice: TestUser;
+  let bob: TestUser;
   let alicePeriodId: string;
   let aliceSubjectId: string;
 
