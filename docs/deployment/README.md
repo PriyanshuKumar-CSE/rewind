@@ -4,8 +4,9 @@
 
 - Project: `rewind` (Vercel Hobby, free tier)
 - Production URL: https://rewind-tau-three.vercel.app
-- Deploy from the CLI: `vercel deploy` (preview) or `vercel deploy --prod`.
-  GitHub is not connected, so pushing to `main` does not deploy.
+- GitHub (`PriyanshuKumar-CSE/rewind`) is connected: every push to `main`
+  deploys to production, and every other branch or pull request gets a
+  preview URL. `vercel deploy` still works for manual deploys.
 - Build command: `next build` (auto-detected).
 - Functions run in `bom1` (Mumbai), set in [vercel.json](../../vercel.json), so
   they sit next to the database.
