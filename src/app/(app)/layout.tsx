@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { Logo } from "@/components/logo";
+import { SearchShortcut } from "@/components/search-shortcut";
 import { TimeZoneCookie } from "@/components/time-zone-cookie";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/sonner";
@@ -52,6 +53,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       </nav>
       <IndexStatus />
       <TimeZoneCookie />
+      <SearchShortcut />
       <Toaster position="bottom-right" mobileOffset={{ bottom: 80 }} />
     </div>
   );

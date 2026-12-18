@@ -142,8 +142,14 @@ async function TodayData() {
             type="search"
             aria-label="Search your notes"
             placeholder="Search your notes and papers"
-            className="h-9 pl-8"
+            className="h-9 pr-8 pl-8"
           />
+          <kbd
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded border bg-muted px-1.5 font-mono text-[0.65rem] text-muted-foreground sm:block"
+          >
+            /
+          </kbd>
         </form>
       </header>
 
