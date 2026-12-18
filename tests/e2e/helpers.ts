@@ -15,12 +15,16 @@ export async function signUp(page: Page): Promise<string> {
 export async function upload(
   page: Page,
   files: { name: string; mimeType: string; buffer: Buffer }[],
+  options: { subject?: string } = {},
 ) {
   await page
     .getByRole("button", { name: "Upload", exact: true })
     .first()
     .click();
   const dialog = page.getByRole("dialog");
+  if (options.subject) {
+    await dialog.getByLabel("Subject").selectOption({ label: options.subject });
+  }
   await dialog.locator('input[type="file"]').setInputFiles(files);
   await dialog.getByRole("button", { name: /^Upload/ }).click();
   await expect(dialog.getByRole("button", { name: "Done" })).toBeEnabled({
