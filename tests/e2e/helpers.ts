@@ -10,3 +10,21 @@ export async function signUp(page: Page): Promise<string> {
   await expect(page).toHaveURL(/\/subjects$/);
   return email;
 }
+
+/** Uploads files through the library's upload dialog and waits for processing. */
+export async function upload(
+  page: Page,
+  files: { name: string; mimeType: string; buffer: Buffer }[],
+) {
+  await page
+    .getByRole("button", { name: "Upload", exact: true })
+    .first()
+    .click();
+  const dialog = page.getByRole("dialog");
+  await dialog.locator('input[type="file"]').setInputFiles(files);
+  await dialog.getByRole("button", { name: /^Upload/ }).click();
+  await expect(dialog.getByRole("button", { name: "Done" })).toBeEnabled({
+    timeout: 30_000,
+  });
+  return dialog;
+}

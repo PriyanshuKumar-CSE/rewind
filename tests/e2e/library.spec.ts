@@ -1,7 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import { buildTestPdf } from "../fixtures/pdf";
-import { signUp } from "./helpers";
+import { signUp, upload } from "./helpers";
 
 const notesPdf = Buffer.from(
   buildTestPdf([
@@ -13,23 +13,6 @@ const notesPdf = Buffer.from(
   ]),
 );
 const scannedPdf = Buffer.from(buildTestPdf([[], []]));
-
-async function upload(
-  page: Page,
-  files: { name: string; mimeType: string; buffer: Buffer }[],
-) {
-  await page
-    .getByRole("button", { name: "Upload", exact: true })
-    .first()
-    .click();
-  const dialog = page.getByRole("dialog");
-  await dialog.locator('input[type="file"]').setInputFiles(files);
-  await dialog.getByRole("button", { name: /^Upload/ }).click();
-  await expect(dialog.getByRole("button", { name: "Done" })).toBeEnabled({
-    timeout: 30_000,
-  });
-  return dialog;
-}
 
 test("upload, read, edit, open and delete a resource", async ({ page }) => {
   await signUp(page);
