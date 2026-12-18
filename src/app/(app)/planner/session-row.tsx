@@ -100,7 +100,17 @@ export function SessionRow({ session, today, missed = false }: Props) {
             (done || skipped) && "text-muted-foreground line-through",
           )}
         >
-          {title}
+          {session.topicTitle && !isRevision ? (
+            <Link
+              href={`/search?${new URLSearchParams({ q: session.topicTitle, subject: session.subjectId })}`}
+              title="Find your notes on this topic"
+              className="hover:underline"
+            >
+              {title}
+            </Link>
+          ) : (
+            title
+          )}
         </p>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
           {!isRevision && (
