@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listPeriods } from "@/lib/data/academic";
+import { getSubjectPapers } from "@/lib/data/papers";
 import { listResources } from "@/lib/data/resources";
 import {
   getSubject,
@@ -15,6 +16,7 @@ import {
 } from "@/lib/data/syllabus";
 import { idSchema } from "@/lib/validation/academic";
 
+import { ExamFocus } from "./exam-focus";
 import { SyllabusView } from "./syllabus-view";
 
 export const metadata: Metadata = { title: "Subject" };
@@ -26,11 +28,12 @@ async function SubjectDetail({ params }: PageProps<"/subjects/[subjectId]">) {
   const subject = await getSubject(id.data);
   if (!subject) notFound();
 
-  const [units, sources, files, periods] = await Promise.all([
+  const [units, sources, files, periods, papers] = await Promise.all([
     getSyllabus(subject.id),
     listSyllabusSources(),
     listResources({ subjectId: subject.id }),
     listPeriods(),
+    getSubjectPapers(subject.id),
   ]);
   const period = periods.find((p) => p.id === subject.periodId);
   // Offer this subject's own syllabus files first.
@@ -73,12 +76,21 @@ async function SubjectDetail({ params }: PageProps<"/subjects/[subjectId]">) {
         </Link>
       </header>
 
+      {/* Papers first once there are any: the evidence is the payoff. */}
+      {papers.papers.length > 0 && (
+        <ExamFocus subjectName={subject.name} units={units} data={papers} />
+      )}
+
       <SyllabusView
         subjectId={subject.id}
         units={units}
         sources={orderedSources}
         fileCount={files.length}
       />
+
+      {papers.papers.length === 0 && (
+        <ExamFocus subjectName={subject.name} units={units} data={papers} />
+      )}
     </article>
   );
 }
