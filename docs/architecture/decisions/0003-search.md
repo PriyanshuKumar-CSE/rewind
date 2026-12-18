@@ -58,3 +58,16 @@ query returns nothing instead of the least-bad matches.
   re-indexes itself in the background.
 - Results are not fused into one ranked list. If one blended list is wanted
   later, reciprocal rank fusion of the two lists is the natural next step.
+
+## Addendum: syllabus topic coverage (2026-12-19)
+
+Syllabus topics are embedded with the same model, using their unit title
+for context ("Unit 3: Normalization: BCNF"). A fixed similarity cut-off
+works poorly for short topic titles: on a sample syllabus, correct
+topic/passage pairs scored 0.81–0.91, but loosely related wrong pairs
+reached 0.85. So `syllabus_coverage` makes topics compete: each passage of
+the subject's files is assigned to the topic it matches best, plus any
+topic within 0.02 of that best match, with a floor of 0.80. On the sample,
+every passage went to the right topic, and topics without material
+("RAID levels") correctly showed none. Only files assigned to the subject
+count towards its coverage.
