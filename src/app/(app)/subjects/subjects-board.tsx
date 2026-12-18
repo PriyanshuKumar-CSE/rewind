@@ -26,7 +26,7 @@ import type { Period, Subject } from "@/lib/data/academic";
 import { initialFormState } from "@/lib/form-state";
 
 import { archiveSubject, removePeriod, removeSubject } from "./actions";
-import { ConfirmDialog } from "./confirm-dialog";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { PeriodDialog } from "./period-dialog";
 import { SubjectDialog } from "./subject-dialog";
 
