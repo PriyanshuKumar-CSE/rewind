@@ -68,6 +68,133 @@ export type Database = {
         };
         Relationships: [];
       };
+      exam_papers: {
+        Row: {
+          created_at: string;
+          exam_session: string | null;
+          exam_year: number | null;
+          owner_id: string;
+          resource_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          exam_session?: string | null;
+          exam_year?: number | null;
+          owner_id?: string;
+          resource_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          exam_session?: string | null;
+          exam_year?: number | null;
+          owner_id?: string;
+          resource_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exam_papers_resource_same_owner_fkey";
+            columns: ["resource_id", "owner_id"];
+            isOneToOne: true;
+            referencedRelation: "resources";
+            referencedColumns: ["id", "owner_id"];
+          },
+        ];
+      };
+      exam_question_topics: {
+        Row: {
+          created_at: string;
+          owner_id: string;
+          question_id: string;
+          topic_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          owner_id?: string;
+          question_id: string;
+          topic_id: string;
+        };
+        Update: {
+          created_at?: string;
+          owner_id?: string;
+          question_id?: string;
+          topic_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exam_question_topics_question_fkey";
+            columns: ["question_id", "owner_id"];
+            isOneToOne: false;
+            referencedRelation: "exam_questions";
+            referencedColumns: ["id", "owner_id"];
+          },
+          {
+            foreignKeyName: "exam_question_topics_topic_fkey";
+            columns: ["topic_id", "owner_id"];
+            isOneToOne: false;
+            referencedRelation: "syllabus_topics";
+            referencedColumns: ["id", "owner_id"];
+          },
+        ];
+      };
+      exam_questions: {
+        Row: {
+          created_at: string;
+          embedding: string | null;
+          embedding_model: string | null;
+          id: string;
+          label: string;
+          marks: number | null;
+          owner_id: string;
+          page_number: number | null;
+          position: number;
+          resource_id: string;
+          section: string | null;
+          text: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          embedding?: string | null;
+          embedding_model?: string | null;
+          id?: string;
+          label: string;
+          marks?: number | null;
+          owner_id?: string;
+          page_number?: number | null;
+          position: number;
+          resource_id: string;
+          section?: string | null;
+          text: string;
+        };
+        Update: {
+          created_at?: string;
+          embedding?: string | null;
+          embedding_model?: string | null;
+          id?: string;
+          label?: string;
+          marks?: number | null;
+          owner_id?: string;
+          page_number?: number | null;
+          position?: number;
+          resource_id?: string;
+          section?: string | null;
+          text?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exam_questions_paper_fkey";
+            columns: ["resource_id", "owner_id"];
+            isOneToOne: false;
+            referencedRelation: "exam_papers";
+            referencedColumns: ["resource_id", "owner_id"];
+          },
+        ];
+      };
       resource_chunks: {
         Row: {
           chunk_index: number;
@@ -374,6 +501,28 @@ export type Database = {
           similarity: number;
         }[];
       };
+      question_topic_matches: {
+        Args: {
+          margin?: number;
+          min_similarity?: number;
+          target_subject: string;
+        };
+        Returns: {
+          manual: boolean;
+          question_id: string;
+          similarity: number;
+          topic_id: string;
+        }[];
+      };
+      save_exam_paper: {
+        Args: {
+          paper_session: string;
+          paper_year: number;
+          questions: Json;
+          target_resource: string;
+        };
+        Returns: undefined;
+      };
       save_syllabus: {
         Args: { target_subject: string; units: Json };
         Returns: undefined;
@@ -390,6 +539,14 @@ export type Database = {
           rank: number;
           resource_id: string;
           snippet: string;
+        }[];
+      };
+      similar_question_pairs: {
+        Args: { min_similarity?: number; target_subject: string };
+        Returns: {
+          question_a: string;
+          question_b: string;
+          similarity: number;
         }[];
       };
       syllabus_coverage: {
