@@ -369,7 +369,7 @@ export async function getPlanner(today: IsoDate): Promise<Planner> {
 /** Replaces the automatically planned future sessions with a fresh plan. */
 export async function savePlan(today: IsoDate): Promise<Plan> {
   const { fresh } = await getPlanner(today);
-  await requireUser();
+  const user = await requireUser();
   const supabase = await createClient();
   const { error } = await supabase.rpc("replace_planned_sessions", {
     from_date: today,
@@ -383,7 +383,29 @@ export async function savePlan(today: IsoDate): Promise<Plan> {
     })),
   });
   if (error) fail("Could not save the plan.", error);
+
+  // Missed sessions are now part of the new plan; stop showing them as due.
+  const missed = await supabase
+    .from("study_sessions")
+    .update({ status: "skipped" })
+    .eq("owner_id", user.id)
+    .eq("status", "planned")
+    .lt("study_date", today);
+  if (missed.error) fail("Could not save the plan.", missed.error);
   return fresh;
+}
+
+/** Re-plans after a change, but only once the student has made a plan. */
+export async function refreshPlanIfAny(today: IsoDate): Promise<void> {
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("study_sessions")
+    .select("id", { count: "exact", head: true })
+    .eq("owner_id", user.id)
+    .gte("study_date", today);
+  if (error) fail("Could not update the plan.", error);
+  if (count) await savePlan(today);
 }
 
 export async function setSessionStatus(
