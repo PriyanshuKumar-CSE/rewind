@@ -345,13 +345,14 @@ function SubjectCard({
 }: SubjectCardProps) {
   const isArchived = Boolean(subject.archivedAt);
   return (
-    <li className="flex items-start gap-3 rounded-xl border bg-card p-4">
+    <li className="relative flex items-start gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-foreground/20 hover:bg-muted/30">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="truncate font-medium">
+            {/* The link covers the card; the menu sits above it. */}
             <Link
               href={`/subjects/${subject.id}`}
-              className="hover:underline focus-visible:underline"
+              className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
             >
               {subject.name}
             </Link>
@@ -374,6 +375,7 @@ function SubjectCard({
               size="icon-sm"
               aria-label={`Options for ${subject.name}`}
               disabled={busy}
+              className="relative z-10"
             />
           }
         >
