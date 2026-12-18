@@ -33,6 +33,11 @@
     and hybrid search, (4) PYQ question extraction, review and
     analytics, (5) a simple study plan. OCR, the assistant and the
     practice paper generator are stretch goals.
+-   **Status (2026-12-19):** steps 1–5 are built and deployed, plus OCR
+    for scans and photos, a Today dashboard (§3.13) and a phone tab bar.
+    The study planner's design is in
+    `docs/architecture/decisions/0004-study-planner.md`. Remaining stretch
+    goals: the assistant (§3.9) and the practice paper generator (§3.10).
 
 ------------------------------------------------------------------------
 
