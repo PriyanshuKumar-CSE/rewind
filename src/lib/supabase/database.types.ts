@@ -68,6 +68,108 @@ export type Database = {
         };
         Relationships: [];
       };
+      resource_pages: {
+        Row: {
+          content: string;
+          created_at: string;
+          id: string;
+          owner_id: string;
+          page_number: number;
+          resource_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          content: string;
+          created_at?: string;
+          id?: string;
+          owner_id?: string;
+          page_number: number;
+          resource_id: string;
+        };
+        Update: {
+          content?: string;
+          created_at?: string;
+          id?: string;
+          owner_id?: string;
+          page_number?: number;
+          resource_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "resource_pages_resource_same_owner_fkey";
+            columns: ["resource_id", "owner_id"];
+            isOneToOne: false;
+            referencedRelation: "resources";
+            referencedColumns: ["id", "owner_id"];
+          },
+        ];
+      };
+      resources: {
+        Row: {
+          archived_at: string | null;
+          content_sha256: string;
+          created_at: string;
+          file_name: string;
+          id: string;
+          kind: string;
+          mime_type: string;
+          owner_id: string;
+          page_count: number | null;
+          size_bytes: number;
+          status: string;
+          status_message: string | null;
+          storage_path: string;
+          subject_id: string | null;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          content_sha256: string;
+          created_at?: string;
+          file_name: string;
+          id?: string;
+          kind?: string;
+          mime_type: string;
+          owner_id?: string;
+          page_count?: number | null;
+          size_bytes: number;
+          status?: string;
+          status_message?: string | null;
+          storage_path: string;
+          subject_id?: string | null;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          content_sha256?: string;
+          created_at?: string;
+          file_name?: string;
+          id?: string;
+          kind?: string;
+          mime_type?: string;
+          owner_id?: string;
+          page_count?: number | null;
+          size_bytes?: number;
+          status?: string;
+          status_message?: string | null;
+          storage_path?: string;
+          subject_id?: string | null;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "resources_subject_same_owner_fkey";
+            columns: ["subject_id", "owner_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id", "owner_id"];
+          },
+        ];
+      };
       subjects: {
         Row: {
           archived_at: string | null;
