@@ -3,12 +3,22 @@
 import { createClient } from "@/lib/supabase/client";
 
 import { type ModelProgress, onModelProgress } from "./embedder";
-import { indexResource, listUnindexed } from "./indexer";
+import {
+  embedTopics,
+  indexResource,
+  listUnembeddedTopics,
+  listUnindexed,
+} from "./indexer";
+
+/** Topics embedded per batch. */
+const TOPIC_BATCH = 16;
 
 export type IndexState =
   | { status: "idle" }
   | {
       status: "working";
+      /** What is being indexed: uploaded files or syllabus topics. */
+      phase: "files" | "topics";
       done: number;
       total: number;
       download: ModelProgress | null;
@@ -66,6 +76,7 @@ export async function runIndexing(): Promise<void> {
       for (const [index, target] of targets.entries()) {
         setState({
           status: "working",
+          phase: "files",
           done: index,
           total: targets.length,
           download: state.status === "working" ? state.download : null,
@@ -75,6 +86,23 @@ export async function runIndexing(): Promise<void> {
         } catch (error) {
           failed += 1;
           console.error("[indexing]", error);
+        }
+      }
+
+      const topics = await listUnembeddedTopics(supabase);
+      for (let start = 0; start < topics.length; start += TOPIC_BATCH) {
+        setState({
+          status: "working",
+          phase: "topics",
+          done: start,
+          total: topics.length,
+          download: state.status === "working" ? state.download : null,
+        });
+        try {
+          await embedTopics(supabase, topics.slice(start, start + TOPIC_BATCH));
+        } catch (error) {
+          failed += 1;
+          console.error("[indexing topics]", error);
         }
       }
     } while (rerun);

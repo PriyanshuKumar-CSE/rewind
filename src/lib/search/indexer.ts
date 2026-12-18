@@ -76,3 +76,46 @@ export async function indexResource(
     .eq("id", resource.id);
   if (marked.error) throw new Error("Could not finish indexing.");
 }
+
+export type TopicTarget = { id: string; title: string; unitTitle: string };
+
+/** Syllabus topics without an embedding from the current model. */
+export async function listUnembeddedTopics(
+  supabase: Client,
+): Promise<TopicTarget[]> {
+  const { data, error } = await supabase
+    .from("syllabus_topics")
+    .select("id, title, syllabus_units(title)")
+    .or(`embedding_model.is.null,embedding_model.neq.${MODEL_VERSION}`)
+    .limit(1000);
+  if (error) throw new Error("Could not check which topics need matching.");
+  return data.map((topic) => ({
+    id: topic.id,
+    title: topic.title,
+    unitTitle: topic.syllabus_units?.title ?? "",
+  }));
+}
+
+/** Embeds topics with their unit title for context, e.g. "Unit 3: SQL: Joins". */
+export async function embedTopics(
+  supabase: Client,
+  topics: TopicTarget[],
+): Promise<void> {
+  const vectors = await embedTexts(
+    topics.map((t) => (t.unitTitle ? `${t.unitTitle}: ${t.title}` : t.title)),
+  );
+  const results = await Promise.all(
+    topics.map((topic, i) =>
+      supabase
+        .from("syllabus_topics")
+        .update({
+          embedding: toPgVector(vectors[i]),
+          embedding_model: MODEL_VERSION,
+        })
+        .eq("id", topic.id),
+    ),
+  );
+  if (results.some((result) => result.error)) {
+    throw new Error("Could not save topic matches.");
+  }
+}

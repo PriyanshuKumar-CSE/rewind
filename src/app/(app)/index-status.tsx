@@ -47,7 +47,9 @@ export function IndexStatus() {
             </span>
           ) : (
             <span>
-              Indexing for search by meaning · {state.done + 1} of {state.total}
+              {state.phase === "files"
+                ? `Indexing for search by meaning · ${state.done + 1} of ${state.total}`
+                : `Matching syllabus topics to your files · ${state.done} of ${state.total}`}
             </span>
           )}
         </>
@@ -59,8 +61,8 @@ export function IndexStatus() {
           />
           <span>
             {state.failed === 1
-              ? "1 file couldn't be indexed for search by meaning."
-              : `${state.failed} files couldn't be indexed for search by meaning.`}
+              ? "Something couldn't be indexed for search by meaning."
+              : `${state.failed} items couldn't be indexed for search by meaning.`}
           </span>
           <Button
             size="xs"
