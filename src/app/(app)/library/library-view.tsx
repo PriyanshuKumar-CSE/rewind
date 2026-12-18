@@ -126,7 +126,7 @@ export function LibraryView({ items, subjects, subjectFilter }: Props) {
           </label>
           <NativeSelect
             id={filterId}
-            className="w-56"
+            wrapperClassName="w-56 max-w-full"
             value={subjectFilter ?? ""}
             onChange={(event) => {
               const value = event.target.value;

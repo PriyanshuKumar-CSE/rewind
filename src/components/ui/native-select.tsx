@@ -3,9 +3,16 @@ import { ChevronDownIcon } from "lucide-react"
 import { cn } from "cn"
 
 /** A styled native <select>: fully accessible and works without JavaScript. */
-function NativeSelect({ className, ...props }: React.ComponentProps<"select">) {
+function NativeSelect({
+  className,
+  wrapperClassName,
+  ...props
+}: React.ComponentProps<"select"> & {
+  /** Sizing for the control as a whole (width, flex), e.g. "w-56". */
+  wrapperClassName?: string
+}) {
   return (
-    <div className="relative w-full">
+    <div className={cn("relative w-full", wrapperClassName)}>
       <select
         data-slot="native-select"
         className={cn(
