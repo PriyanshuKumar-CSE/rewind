@@ -54,10 +54,10 @@ describe("estimateTopic", () => {
 });
 
 describe("remainingMinutes", () => {
-  it("subtracts time studied, keeping a little for unfinished topics", () => {
+  it("subtracts time studied, down to nothing", () => {
     expect(remainingMinutes(90, "not_started", 0)).toBe(90);
     expect(remainingMinutes(90, "learning", 60)).toBe(30);
-    expect(remainingMinutes(90, "learning", 120)).toBe(15);
+    expect(remainingMinutes(90, "learning", 120)).toBe(0);
     expect(remainingMinutes(90, "done", 0)).toBe(0);
   });
 });

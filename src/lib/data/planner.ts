@@ -325,13 +325,19 @@ function computePlan(
     .map((s) => ({
       date: s.date,
       minutes: s.minutes,
+      // Done study is already in the topic's studied time.
       topicId: s.status === "planned" ? s.topicId : null,
+      revisionFor: s.kind === "revision" ? s.subjectId : undefined,
     }));
   return buildPlan({
     today,
     minutesByWeekday: settings.minutesByWeekday,
     unavailableDates: settings.unavailableDates,
-    subjects: subjects.map((s) => ({ id: s.id, examDate: s.examDate })),
+    subjects: subjects.map((s) => ({
+      id: s.id,
+      examDate: s.examDate,
+      totalMinutes: s.topics.reduce((sum, t) => sum + t.estimate.minutes, 0),
+    })),
     tasks,
     booked,
   });

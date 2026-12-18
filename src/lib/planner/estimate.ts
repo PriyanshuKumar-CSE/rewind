@@ -22,7 +22,6 @@ export const FAMILIARITY_LABELS: Record<Familiarity, string> = {
   confident: "Confident",
 };
 /** Remaining time for a topic in progress is never shown below this. */
-export const MIN_REMAINING = 15;
 
 export type EstimateInput = {
   /** Pages of the subject's files that cover the topic. */
@@ -97,12 +96,15 @@ export function estimateTopic(input: EstimateInput): Estimate {
   };
 }
 
-/** Time still needed: none when done, otherwise the estimate less time studied. */
+/**
+ * Time still needed: none when done or when the estimate has been studied
+ * (the student is then asked to mark it done), otherwise what's left.
+ */
 export function remainingMinutes(
   estimate: number,
   status: TopicStatus,
   studiedMinutes: number,
 ): number {
   if (status === "done") return 0;
-  return Math.max(MIN_REMAINING, roundTo5(estimate - studiedMinutes));
+  return Math.max(0, Math.round((estimate - studiedMinutes) / 5) * 5);
 }

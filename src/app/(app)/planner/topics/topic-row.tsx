@@ -70,6 +70,13 @@ export function TopicRow({ topic }: { topic: PlannerTopic }) {
           {topic.studiedMinutes > 0 && (
             <span>· {formatMinutes(topic.studiedMinutes)} studied</span>
           )}
+          {!done &&
+            topic.studiedMinutes > 0 &&
+            topic.remainingMinutes === 0 && (
+              <span className="font-medium text-primary">
+                · Estimated time studied. Done?
+              </span>
+            )}
         </p>
       </div>
 

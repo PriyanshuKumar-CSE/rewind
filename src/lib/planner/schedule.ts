@@ -17,7 +17,16 @@ export const MAX_REVISION = 240;
 /** Revision is spread over at most this many days before the exam. */
 export const REVISION_DAYS = 2;
 
-export type PlanSubject = { id: string; examDate: IsoDate | null };
+export type PlanSubject = {
+  id: string;
+  examDate: IsoDate | null;
+  /**
+   * Study time of all the subject's topics, done or not. Revision is a share
+   * of it, so it stays the same as topics get done. Defaults to the time
+   * still needed.
+   */
+  totalMinutes?: number;
+};
 
 export type PlanTask = {
   topicId: string;
@@ -35,6 +44,8 @@ export type BookedSession = {
   date: IsoDate;
   minutes: number;
   topicId: string | null;
+  /** Booked revision counts towards its subject's revision time. */
+  revisionFor?: string;
 };
 
 export type PlanInput = {
@@ -99,11 +110,19 @@ export function buildPlan(input: PlanInput): Plan {
     return position;
   };
 
-  // Booked sessions use up their day, and count towards their topic.
+  // Booked sessions use up their day, and count towards their topic or
+  // their subject's revision.
   const bookedByTopic = new Map<string, number>();
+  const bookedRevision = new Map<string, number>();
   for (const session of input.booked) {
     if (daysBetween(today, session.date) < 0) continue;
     take(session.date, session.minutes);
+    if (session.revisionFor) {
+      bookedRevision.set(
+        session.revisionFor,
+        (bookedRevision.get(session.revisionFor) ?? 0) + session.minutes,
+      );
+    }
     if (session.topicId) {
       bookedByTopic.set(
         session.topicId,
@@ -153,14 +172,18 @@ export function buildPlan(input: PlanInput): Plan {
     );
 
     // 1. Hold back revision time on the days just before the exam.
-    let revisionLeft =
-      needed > 0
+    const base = subject.totalMinutes ?? needed;
+    const revisionMinutes =
+      base > 0
         ? Math.min(
             MAX_REVISION,
-            Math.max(MIN_REVISION, roundTo5(needed * REVISION_SHARE)),
+            Math.max(MIN_REVISION, roundTo5(base * REVISION_SHARE)),
           )
         : MIN_REVISION * 2;
-    const revisionMinutes = revisionLeft;
+    let revisionLeft = Math.max(
+      0,
+      revisionMinutes - (bookedRevision.get(subject.id) ?? 0),
+    );
     const revisionDays = days.slice(-REVISION_DAYS).reverse();
     let revisionPlanned = 0;
     for (const date of revisionDays) {

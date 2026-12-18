@@ -152,4 +152,33 @@ describe("buildPlan", () => {
     expect(plan.sessions.map((s) => s.kind)).toEqual(["revision", "revision"]);
     expect(plan.outcomes[0].plannedMinutes).toBe(60);
   });
+
+  it("keeps revision steady as topics get done", () => {
+    const subjects = [
+      { id: "dbms", examDate: "2027-01-11", totalMinutes: 600 },
+    ];
+    const before = buildPlan(
+      input({ subjects, tasks: [task("t1", 300), task("t2", 300)] }),
+    );
+    const after = buildPlan(input({ subjects, tasks: [task("t2", 300)] }));
+    expect(before.outcomes[0].revisionMinutes).toBe(120);
+    expect(after.outcomes[0].revisionMinutes).toBe(120);
+  });
+
+  it("counts revision already done or moved towards the revision time", () => {
+    const plan = buildPlan(
+      input({
+        tasks: [],
+        booked: [
+          {
+            date: "2027-01-09",
+            minutes: 60,
+            topicId: null,
+            revisionFor: "dbms",
+          },
+        ],
+      }),
+    );
+    expect(plan.sessions.filter((s) => s.kind === "revision")).toEqual([]);
+  });
 });
