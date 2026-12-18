@@ -93,7 +93,8 @@ async function ResourceDetail({ params }: PageProps<"/library/[resourceId]">) {
             {pages.map((page) => (
               <li
                 key={page.pageNumber}
-                className="rounded-xl border bg-card p-5"
+                id={`page-${page.pageNumber}`}
+                className="scroll-mt-20 rounded-xl border bg-card p-5 target:border-primary target:ring-3 target:ring-primary/20"
               >
                 <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                   {resource.mimeType === "application/pdf"
