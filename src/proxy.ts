@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 
 /** Pages that need a signed-in user. */
-const PROTECTED_PREFIXES = ["/subjects"];
+const PROTECTED_PREFIXES = ["/subjects", "/library"];
 /** Pages that only make sense when signed out. */
 const AUTH_PAGES = ["/login", "/signup"];
 
