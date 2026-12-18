@@ -113,6 +113,9 @@ function ExamStatus({
       </span>
     );
   }
+  if (row.examDate === today) {
+    return <span className="font-medium">Exam today. Good luck!</span>;
+  }
   if (row.topicsLeft === 0) {
     return <span className="text-success">Every topic is done.</span>;
   }
