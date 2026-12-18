@@ -273,6 +273,87 @@ export type Database = {
           },
         ];
       };
+      syllabus_topics: {
+        Row: {
+          created_at: string;
+          embedding: string | null;
+          embedding_model: string | null;
+          id: string;
+          owner_id: string;
+          position: number;
+          subject_id: string;
+          title: string;
+          unit_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          embedding?: string | null;
+          embedding_model?: string | null;
+          id?: string;
+          owner_id?: string;
+          position: number;
+          subject_id: string;
+          title: string;
+          unit_id: string;
+        };
+        Update: {
+          created_at?: string;
+          embedding?: string | null;
+          embedding_model?: string | null;
+          id?: string;
+          owner_id?: string;
+          position?: number;
+          subject_id?: string;
+          title?: string;
+          unit_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "syllabus_topics_unit_fkey";
+            columns: ["unit_id", "subject_id", "owner_id"];
+            isOneToOne: false;
+            referencedRelation: "syllabus_units";
+            referencedColumns: ["id", "subject_id", "owner_id"];
+          },
+        ];
+      };
+      syllabus_units: {
+        Row: {
+          created_at: string;
+          id: string;
+          owner_id: string;
+          position: number;
+          subject_id: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          owner_id?: string;
+          position: number;
+          subject_id: string;
+          title: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          owner_id?: string;
+          position?: number;
+          subject_id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "syllabus_units_subject_same_owner_fkey";
+            columns: ["subject_id", "owner_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id", "owner_id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -293,6 +374,10 @@ export type Database = {
           similarity: number;
         }[];
       };
+      save_syllabus: {
+        Args: { target_subject: string; units: Json };
+        Returns: undefined;
+      };
       search_library: {
         Args: {
           kind_filter?: string;
@@ -305,6 +390,19 @@ export type Database = {
           rank: number;
           resource_id: string;
           snippet: string;
+        }[];
+      };
+      syllabus_coverage: {
+        Args: {
+          margin?: number;
+          min_similarity?: number;
+          target_subject: string;
+        };
+        Returns: {
+          page_number: number;
+          resource_id: string;
+          similarity: number;
+          topic_id: string;
         }[];
       };
     };
