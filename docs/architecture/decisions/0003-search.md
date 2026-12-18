@@ -1,0 +1,60 @@
+# ADR 0003 — Search: Postgres full-text plus in-browser embeddings
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+
+## Context
+
+Students need to find a page they remember, either by its words ("lossless
+decomposition") or by a description ("splitting a table without losing
+data"). The budget is zero (ADR 0001), so there is no paid embedding API and
+no always-on server with a model.
+
+## Decision
+
+Two independent signals, shown separately so it is always clear why a
+result appears:
+
+1. **Keyword search** in Postgres. `resource_pages.search_vector` and
+   `resources.search_vector` are generated `tsvector` columns (English
+   stemming; titles and file names weighted higher) with GIN indexes. The
+   `search_library` function ranks matches and returns highlighted snippets.
+   It is rendered on the server and works without JavaScript.
+2. **Search by meaning** with embeddings computed in the browser.
+   - Model: `Supabase/gte-small`, 8-bit (~34 MB, 384 dimensions), run with
+     transformers.js in a web worker. It is downloaded from the Hugging Face
+     CDN on first use and cached by the browser.
+   - Indexing: page text is split into ~1000-character passages at sentence
+     boundaries, overlapping by one sentence. Each passage is embedded with
+     its resource title as a prefix and stored in `resource_chunks`
+     (pgvector). `resources.embedding_model` records the model version;
+     ready resources without a matching version are indexed in the
+     background whenever the student has the app open.
+   - Querying: the query is embedded in the browser and `match_chunks`
+     returns passages with cosine similarity ≥ 0.82, best first.
+
+The search page shows keyword results first, then "Related by meaning" for
+pages the keywords did not already show.
+
+## Calibration
+
+On a sample of course passages, related query/passage pairs scored
+0.83–0.89 and unrelated pairs 0.70–0.81 (an off-topic query topped out at
+0.72). The cut-off is 0.82, and matches of 0.87 or more are labelled "Close in
+meaning". Both live in `src/lib/search/embedding-model.ts`. An unrelated
+query returns nothing instead of the least-bad matches.
+
+## Consequences
+
+- No server cost. The first search or index on a device downloads the model
+  once, and the student's device does the work.
+- Files are searchable by meaning only after the app has been open long enough
+  to index them (seconds per file). A status pill shows progress.
+- `match_chunks` scans the caller's own passages exactly (no ANN index).
+  That is fast for one student's library and never loses results to an index
+  that is filtered by owner afterwards. Add an HNSW index if libraries grow
+  to hundreds of thousands of passages.
+- Changing the model means bumping `MODEL_VERSION`. Every resource then
+  re-indexes itself in the background.
+- Results are not fused into one ranked list. If one blended list is wanted
+  later, reciprocal rank fusion of the two lists is the natural next step.
