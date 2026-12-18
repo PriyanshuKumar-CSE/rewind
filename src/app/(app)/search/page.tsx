@@ -5,9 +5,11 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listSubjects, type Subject } from "@/lib/data/academic";
 import { type SearchHit, searchLibrary } from "@/lib/data/search";
+import { pageKey } from "@/lib/search/meaning";
 import type { SnippetPart } from "@/lib/search/results";
 import { parseSearchParams, type SearchInput } from "@/lib/validation/search";
 
+import { MeaningResults } from "./meaning-results";
 import { ResultCard } from "./result-card";
 import { SearchForm } from "./search-form";
 
@@ -20,15 +22,26 @@ async function SearchData({ searchParams }: PageProps<"/search">) {
     searchLibrary(input),
   ]);
 
+  // Re-mount on each search so inputs and results start from the URL.
+  const searchKey = `${input.query}|${input.subjectId}|${input.kind}`;
+
   return (
     <>
-      {/* Re-mount on each search so the inputs show the URL's values. */}
-      <SearchForm
-        key={`${input.query}|${input.subjectId}|${input.kind}`}
-        input={input}
-        subjects={subjects}
-      />
+      <SearchForm key={`form:${searchKey}`} input={input} subjects={subjects} />
       <Results input={input} hits={hits} subjects={subjects} />
+      {input.query && (
+        <MeaningResults
+          key={`meaning:${searchKey}`}
+          input={input}
+          hasKeywordHits={hits.length > 0}
+          shownPages={hits.flatMap((hit) =>
+            hit.pages.map((page) => pageKey(hit.resourceId, page.pageNumber)),
+          )}
+          subjectNames={Object.fromEntries(
+            subjects.map((subject) => [subject.id, subject.name]),
+          )}
+        />
+      )}
     </>
   );
 }
@@ -45,8 +58,9 @@ function Results({
   if (!input.query) {
     return (
       <p className="mt-10 text-sm text-muted-foreground">
-        Search the text of everything you&apos;ve uploaded. Words are matched
-        loosely, so &ldquo;normalise&rdquo; also finds
+        Search the text of everything you&apos;ve uploaded, or describe what you
+        remember, like &ldquo;splitting a table without losing data&rdquo;.
+        Words are matched loosely, so &ldquo;normalise&rdquo; also finds
         &ldquo;normalisation&rdquo;. Put a phrase in quotes to match it exactly,
         or add -word to leave a word out.
       </p>
@@ -55,13 +69,13 @@ function Results({
 
   if (hits.length === 0) {
     return (
-      <div className="mt-10 rounded-xl border border-dashed p-8 text-center">
+      <div className="mt-8 rounded-xl border border-dashed p-6">
         <p className="font-medium">
-          No matches for &ldquo;{input.query}&rdquo;
+          No pages contain the words &ldquo;{input.query}&rdquo;
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Try fewer or different words
-          {input.subjectId || input.kind ? ", or clear the filters" : ""}.
+          Pages with a similar meaning are shown below. You can also try other
+          words{input.subjectId || input.kind ? " or clear the filters" : ""}.
           Scanned files marked &ldquo;Needs OCR&rdquo; can&apos;t be searched
           yet.
         </p>
