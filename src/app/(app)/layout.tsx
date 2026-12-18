@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/sonner";
 import { requireUser } from "@/lib/auth";
 
+import { NavLinks } from "./nav-links";
 import { UserMenu } from "./user-menu";
 
 async function CurrentUserMenu() {
@@ -24,12 +25,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             aria-label="Main"
             className="flex flex-1 items-center gap-1 text-sm"
           >
-            <Link
-              href="/subjects"
-              className="rounded-md px-2.5 py-1.5 font-medium text-foreground hover:bg-muted"
-            >
-              Subjects
-            </Link>
+            <Suspense fallback={<NavLinks />}>
+              <NavLinks highlightActive />
+            </Suspense>
           </nav>
           <Suspense fallback={<Skeleton className="size-8 rounded-lg" />}>
             <CurrentUserMenu />
