@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { Logo } from "@/components/logo";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/sonner";
 import { requireUser } from "@/lib/auth";
@@ -19,8 +20,8 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
     <div className="flex min-h-full flex-1 flex-col">
       <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur-sm">
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-6 px-4 sm:px-6">
-          <Link href="/subjects" className="font-semibold text-primary">
-            Rewind
+          <Link href="/subjects" className="rounded-md">
+            <Logo />
           </Link>
           <nav
             aria-label="Main"
