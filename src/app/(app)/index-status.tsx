@@ -7,9 +7,30 @@ import { Button } from "@/components/ui/button";
 import {
   getIndexState,
   getServerIndexState,
+  type IndexState,
   runIndexing,
   subscribeIndexState,
 } from "@/lib/search/background-index";
+
+type Working = Extract<IndexState, { status: "working" }>;
+
+function describeWork({ phase, done, total, scan }: Working): string {
+  switch (phase) {
+    case "ocr": {
+      const file =
+        scan && scan.count > 1
+          ? ` · file ${scan.index + 1} of ${scan.count}`
+          : "";
+      return `Reading scanned pages (OCR) · page ${Math.min(done + 1, total)} of ${total}${file}`;
+    }
+    case "files":
+      return `Indexing for search by meaning · ${done + 1} of ${total}`;
+    case "topics":
+      return `Matching syllabus topics to your files · ${done} of ${total}`;
+    case "questions":
+      return `Matching exam questions to topics · ${done} of ${total}`;
+  }
+}
 
 /**
  * Starts background indexing for search-by-meaning and shows its progress.
@@ -46,13 +67,7 @@ export function IndexStatus() {
               %
             </span>
           ) : (
-            <span>
-              {state.phase === "files"
-                ? `Indexing for search by meaning · ${state.done + 1} of ${state.total}`
-                : state.phase === "topics"
-                  ? `Matching syllabus topics to your files · ${state.done} of ${state.total}`
-                  : `Matching exam questions to topics · ${state.done} of ${state.total}`}
-            </span>
+            <span>{describeWork(state)}</span>
           )}
         </>
       ) : (
@@ -63,8 +78,8 @@ export function IndexStatus() {
           />
           <span>
             {state.failed === 1
-              ? "Something couldn't be indexed for search by meaning."
-              : `${state.failed} items couldn't be indexed for search by meaning.`}
+              ? "Something couldn't be read or indexed for search."
+              : `${state.failed} items couldn't be read or indexed for search.`}
           </span>
           <Button
             size="xs"

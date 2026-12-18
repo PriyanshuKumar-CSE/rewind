@@ -1,5 +1,10 @@
 // One indexing run per tab at a time, shared by every component that shows
 // or starts it. Components read the state with useSyncExternalStore.
+import {
+  listNeedingOcr,
+  ocrResource,
+  stopOcr,
+} from "@/lib/resources/ocr-browser";
 import { createClient } from "@/lib/supabase/client";
 
 import { type ModelProgress, onModelProgress } from "./embedder";
@@ -19,10 +24,16 @@ export type IndexState =
   | { status: "idle" }
   | {
       status: "working";
-      /** What is being indexed: files, syllabus topics or exam questions. */
-      phase: "files" | "topics" | "questions";
+      /**
+       * What is being done: reading scans (OCR), indexing files, or
+       * matching syllabus topics or exam questions.
+       */
+      phase: "ocr" | "files" | "topics" | "questions";
+      /** Pages for OCR; files, topics or questions otherwise. */
       done: number;
       total: number;
+      /** During OCR: which of the scans is being read. */
+      scan?: { index: number; count: number };
       download: ModelProgress | null;
     }
   | { status: "failed"; failed: number };
@@ -84,6 +95,37 @@ async function embedInBatches<T>(
   return failed;
 }
 
+/** Runs OCR on stored scans and images; returns how many failed. */
+async function readScans(
+  supabase: ReturnType<typeof createClient>,
+): Promise<number> {
+  const scans = await listNeedingOcr(supabase);
+  if (scans.length === 0) return 0;
+  let failed = 0;
+  try {
+    for (const [index, scan] of scans.entries()) {
+      try {
+        await ocrResource(supabase, scan, (done, total) =>
+          setState({
+            status: "working",
+            phase: "ocr",
+            done,
+            total,
+            scan: { index, count: scans.length },
+            download: null,
+          }),
+        );
+      } catch (error) {
+        failed += 1;
+        console.error("[ocr]", error);
+      }
+    }
+  } finally {
+    await stopOcr();
+  }
+  return failed;
+}
+
 /**
  * Indexes every ready resource that isn't indexed yet. Calling it while a
  * run is in progress schedules one more pass, so new uploads are picked up.
@@ -100,6 +142,7 @@ export async function runIndexing(): Promise<void> {
     do {
       rerun = false;
       failed = 0;
+      failed += await readScans(supabase);
       const targets = await listUnindexed(supabase);
       for (const [index, target] of targets.entries()) {
         setState({
