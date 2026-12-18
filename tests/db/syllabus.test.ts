@@ -136,6 +136,54 @@ describe("save_syllabus", () => {
     expect(await readSyllabus(alice, subjectId)).toHaveLength(1);
   });
 
+  it("keeps topics that are still listed, with their embeddings", async () => {
+    const subject = await createSubject(alice, "Kept");
+    const save = (units: { title: string; topics: string[] }[]) =>
+      alice.client.rpc("save_syllabus", { target_subject: subject, units });
+    const topicsNow = async () => {
+      const { data } = await alice.client
+        .from("syllabus_topics")
+        .select("id, title, embedding_model, syllabus_units(title)")
+        .eq("subject_id", subject);
+      return new Map(data!.map((t) => [t.title, t]));
+    };
+
+    await save([
+      { title: "Unit 1", topics: ["Keys", "Joins", "Views"] },
+      { title: "Unit 2", topics: ["Locks"] },
+    ]);
+    const before = await topicsNow();
+    await alice.client
+      .from("syllabus_topics")
+      .update({ embedding_model: "m" })
+      .eq("subject_id", subject);
+
+    // Reorder, rename a unit, drop one topic, add one, change case of one.
+    const { error } = await save([
+      { title: "Unit 2 — Transactions", topics: ["Locks"] },
+      { title: "unit 1", topics: ["joins", "Keys", "Triggers"] },
+    ]);
+    expect(error).toBeNull();
+    expect(await readSyllabus(alice, subject)).toEqual([
+      { title: "Unit 2 — Transactions", topics: ["Locks"] },
+      { title: "unit 1", topics: ["joins", "Keys", "Triggers"] },
+    ]);
+
+    const after = await topicsNow();
+    expect(after.get("Keys")!.id).toBe(before.get("Keys")!.id);
+    expect(after.get("joins")!.id).toBe(before.get("Joins")!.id);
+    expect(after.get("Locks")!.id).toBe(before.get("Locks")!.id);
+    expect([...after.values()].map((t) => t.id)).not.toContain(
+      before.get("Views")!.id,
+    );
+    // Unchanged topic in the same unit keeps its embedding; a reworded one,
+    // or one whose unit was replaced, is embedded again.
+    expect(after.get("Keys")!.embedding_model).toBe("m");
+    expect(after.get("joins")!.embedding_model).toBeNull();
+    expect(after.get("Locks")!.embedding_model).toBeNull();
+    expect(after.get("Triggers")!.embedding_model).toBeNull();
+  });
+
   it("keeps topics in the same subject as their unit", async () => {
     const other = await createSubject(alice, "Networks");
     const { data: unit } = await alice.client
