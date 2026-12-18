@@ -361,12 +361,99 @@ export type Database = {
           },
         ];
       };
+      study_sessions: {
+        Row: {
+          completed_at: string | null;
+          created_at: string;
+          id: string;
+          kind: string;
+          minutes: number;
+          owner_id: string;
+          pinned: boolean;
+          position: number;
+          status: string;
+          study_date: string;
+          subject_id: string;
+          topic_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          minutes: number;
+          owner_id?: string;
+          pinned?: boolean;
+          position?: number;
+          status?: string;
+          study_date: string;
+          subject_id: string;
+          topic_id?: string | null;
+        };
+        Update: {
+          completed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          minutes?: number;
+          owner_id?: string;
+          pinned?: boolean;
+          position?: number;
+          status?: string;
+          study_date?: string;
+          subject_id?: string;
+          topic_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "study_sessions_subject_same_owner_fkey";
+            columns: ["subject_id", "owner_id"];
+            isOneToOne: false;
+            referencedRelation: "subjects";
+            referencedColumns: ["id", "owner_id"];
+          },
+          {
+            foreignKeyName: "study_sessions_topic_same_owner_fkey";
+            columns: ["topic_id", "owner_id"];
+            isOneToOne: false;
+            referencedRelation: "syllabus_topics";
+            referencedColumns: ["id", "owner_id"];
+          },
+        ];
+      };
+      study_settings: {
+        Row: {
+          created_at: string;
+          minutes_by_weekday: number[];
+          owner_id: string;
+          unavailable_dates: string[];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          minutes_by_weekday?: number[];
+          owner_id?: string;
+          unavailable_dates?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          minutes_by_weekday?: number[];
+          owner_id?: string;
+          unavailable_dates?: string[];
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       subjects: {
         Row: {
           archived_at: string | null;
           code: string | null;
           created_at: string;
           description: string | null;
+          exam_date: string | null;
           id: string;
           name: string;
           owner_id: string;
@@ -379,6 +466,7 @@ export type Database = {
           code?: string | null;
           created_at?: string;
           description?: string | null;
+          exam_date?: string | null;
           id?: string;
           name: string;
           owner_id?: string;
@@ -390,6 +478,7 @@ export type Database = {
           code?: string | null;
           created_at?: string;
           description?: string | null;
+          exam_date?: string | null;
           id?: string;
           name?: string;
           owner_id?: string;
@@ -411,9 +500,13 @@ export type Database = {
           created_at: string;
           embedding: string | null;
           embedding_model: string | null;
+          estimate_minutes: number | null;
+          familiarity: string | null;
           id: string;
           owner_id: string;
           position: number;
+          status: string;
+          status_changed_at: string | null;
           subject_id: string;
           title: string;
           unit_id: string;
@@ -423,9 +516,13 @@ export type Database = {
           created_at?: string;
           embedding?: string | null;
           embedding_model?: string | null;
+          estimate_minutes?: number | null;
+          familiarity?: string | null;
           id?: string;
           owner_id?: string;
           position: number;
+          status?: string;
+          status_changed_at?: string | null;
           subject_id: string;
           title: string;
           unit_id: string;
@@ -434,9 +531,13 @@ export type Database = {
           created_at?: string;
           embedding?: string | null;
           embedding_model?: string | null;
+          estimate_minutes?: number | null;
+          familiarity?: string | null;
           id?: string;
           owner_id?: string;
           position?: number;
+          status?: string;
+          status_changed_at?: string | null;
           subject_id?: string;
           title?: string;
           unit_id?: string;
@@ -527,6 +628,10 @@ export type Database = {
           similarity: number;
           topic_id: string;
         }[];
+      };
+      replace_planned_sessions: {
+        Args: { from_date: string; sessions: Json };
+        Returns: undefined;
       };
       save_exam_paper: {
         Args: {
