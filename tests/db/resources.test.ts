@@ -41,13 +41,11 @@ describe("row-level security: resources and pages", () => {
     resourceId = data!.id;
     storagePath = data!.storage_path;
 
-    const page = await alice.client
-      .from("resource_pages")
-      .insert({
-        resource_id: resourceId,
-        page_number: 1,
-        content: "Lossless decomposition",
-      });
+    const page = await alice.client.from("resource_pages").insert({
+      resource_id: resourceId,
+      page_number: 1,
+      content: "Lossless decomposition",
+    });
     expect(page.error).toBeNull();
 
     const upload = await alice.client.storage
