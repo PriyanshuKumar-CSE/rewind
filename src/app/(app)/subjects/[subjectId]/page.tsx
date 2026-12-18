@@ -14,8 +14,10 @@ import {
   getSyllabus,
   listSyllabusSources,
 } from "@/lib/data/syllabus";
+import { getToday } from "@/lib/today";
 import { idSchema } from "@/lib/validation/academic";
 
+import { ExamDateField } from "./exam-date-field";
 import { ExamFocus } from "./exam-focus";
 import { SyllabusView } from "./syllabus-view";
 
@@ -28,12 +30,13 @@ async function SubjectDetail({ params }: PageProps<"/subjects/[subjectId]">) {
   const subject = await getSubject(id.data);
   if (!subject) notFound();
 
-  const [units, sources, files, periods, papers] = await Promise.all([
+  const [units, sources, files, periods, papers, today] = await Promise.all([
     getSyllabus(subject.id),
     listSyllabusSources(),
     listResources({ subjectId: subject.id }),
     listPeriods(),
     getSubjectPapers(subject.id),
+    getToday(),
   ]);
   const period = periods.find((p) => p.id === subject.periodId);
   // Offer this subject's own syllabus files first.
@@ -67,13 +70,20 @@ async function SubjectDetail({ params }: PageProps<"/subjects/[subjectId]">) {
             <p className="mt-3 max-w-2xl text-sm">{subject.description}</p>
           )}
         </div>
-        <Link
-          href={`/library?subject=${subject.id}`}
-          className={buttonVariants({ variant: "outline" })}
-        >
-          <FolderOpen aria-hidden />
-          {files.length === 1 ? "1 file" : `${files.length} files`}
-        </Link>
+        <div className="flex flex-wrap items-end gap-3">
+          <ExamDateField
+            subjectId={subject.id}
+            examDate={subject.examDate}
+            today={today}
+          />
+          <Link
+            href={`/library?subject=${subject.id}`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            <FolderOpen aria-hidden />
+            {files.length === 1 ? "1 file" : `${files.length} files`}
+          </Link>
+        </div>
       </header>
 
       {/* Papers first once there are any: the evidence is the payoff. */}

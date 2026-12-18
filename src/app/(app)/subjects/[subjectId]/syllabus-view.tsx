@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronRight, ListTree, Pencil } from "lucide-react";
+import { Check, ChevronRight, ListTree, Pencil } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useOptimistic, useState } from "react";
 
+import { useServerAction } from "@/components/use-server-action";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type {
@@ -13,7 +14,9 @@ import type {
 } from "@/lib/data/syllabus";
 import { useRefreshAfterIndexing } from "@/lib/search/use-refresh-after-indexing";
 import { toOutline } from "@/lib/syllabus/parse";
+import { cn } from "@/lib/utils";
 
+import { changeTopic } from "../../planner/actions";
 import { SyllabusDialog } from "./syllabus-dialog";
 
 type Props = {
@@ -32,6 +35,7 @@ export function SyllabusView({ subjectId, units, sources, fileCount }: Props) {
 
   const topics = units.flatMap((unit) => unit.topics);
   const covered = topics.filter((topic) => topic.pages.length > 0).length;
+  const done = topics.filter((topic) => topic.status === "done").length;
   const openDialog = () => setDialogKey(Date.now());
 
   return (
@@ -44,7 +48,7 @@ export function SyllabusView({ subjectId, units, sources, fileCount }: Props) {
           {units.length > 0 && (
             <p className="mt-0.5 text-sm text-muted-foreground">
               {covered} of {topics.length} topics have material in your{" "}
-              {fileCount === 1 ? "file" : `${fileCount} files`}
+              {fileCount === 1 ? "file" : `${fileCount} files`} · {done} done
             </p>
           )}
         </div>
@@ -140,6 +144,40 @@ function UnitCard({ unit }: { unit: SyllabusUnitView }) {
   );
 }
 
+function DoneToggle({ topic }: { topic: SyllabusTopic }) {
+  const [pending, run] = useServerAction();
+  const [status, setStatus] = useOptimistic(topic.status);
+  const done = status === "done";
+  return (
+    <button
+      type="button"
+      aria-pressed={done}
+      aria-label={
+        done ? `Mark “${topic.title}” not done` : `Mark “${topic.title}” done`
+      }
+      disabled={pending}
+      onClick={() =>
+        run(
+          async () => {
+            const next = done ? "learning" : "done";
+            setStatus(next);
+            return changeTopic(topic.id, { status: next });
+          },
+          { quiet: true },
+        )
+      }
+      className={cn(
+        "ml-3 grid size-5 shrink-0 place-items-center rounded-full border-2 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:ml-4",
+        done
+          ? "border-success bg-success text-white"
+          : "border-muted-foreground/40 hover:border-success hover:bg-success/10",
+      )}
+    >
+      {done && <Check aria-hidden className="size-3" strokeWidth={3} />}
+    </button>
+  );
+}
+
 function TopicRow({ topic }: { topic: SyllabusTopic }) {
   const status = !topic.matched ? (
     <Badge variant="outline">Matching…</Badge>
@@ -153,29 +191,45 @@ function TopicRow({ topic }: { topic: SyllabusTopic }) {
     </Badge>
   );
 
+  const title = (
+    <span
+      className={cn(
+        topic.status === "done" && "text-muted-foreground line-through",
+      )}
+    >
+      {topic.title}
+    </span>
+  );
+
   if (topic.pages.length === 0) {
     return (
-      <li className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
-        <span>{topic.title}</span>
-        {status}
+      <li className="flex items-center">
+        <DoneToggle topic={topic} />
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-3 py-2.5 pr-4 pl-3 text-sm">
+          {title}
+          {status}
+        </div>
       </li>
     );
   }
 
   return (
-    <li>
-      <details className="group">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-muted/50 [&::-webkit-details-marker]:hidden">
+    <li className="flex items-start">
+      <span className="flex h-10 items-center">
+        <DoneToggle topic={topic} />
+      </span>
+      <details className="group min-w-0 flex-1">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-2.5 pr-4 pl-3 text-sm hover:bg-muted/50 [&::-webkit-details-marker]:hidden">
           <span className="flex items-center gap-1.5">
             <ChevronRight
               aria-hidden
               className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
             />
-            {topic.title}
+            {title}
           </span>
           {status}
         </summary>
-        <ul className="flex flex-col gap-1 px-4 pb-3 pl-10">
+        <ul className="flex flex-col gap-1 px-4 pb-3 pl-9">
           {topic.pages.slice(0, PAGES_SHOWN).map((page) => (
             <li key={`${page.resourceId}:${page.pageNumber}`}>
               <Link
