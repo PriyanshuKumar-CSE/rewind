@@ -15,7 +15,7 @@ export async function signUp(page: Page): Promise<string> {
 export async function upload(
   page: Page,
   files: { name: string; mimeType: string; buffer: Buffer }[],
-  options: { subject?: string } = {},
+  options: { subject?: string; kind?: string } = {},
 ) {
   await page
     .getByRole("button", { name: "Upload", exact: true })
@@ -24,6 +24,9 @@ export async function upload(
   const dialog = page.getByRole("dialog");
   if (options.subject) {
     await dialog.getByLabel("Subject").selectOption({ label: options.subject });
+  }
+  if (options.kind) {
+    await dialog.getByLabel("Type").selectOption({ label: options.kind });
   }
   await dialog.locator('input[type="file"]').setInputFiles(files);
   await dialog.getByRole("button", { name: /^Upload/ }).click();
