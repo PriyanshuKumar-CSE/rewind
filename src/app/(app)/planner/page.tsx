@@ -108,7 +108,19 @@ async function PlannerData() {
             What to study each day, so every topic is covered before its exam.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {hasPlan && (
+            <a
+              href="#plan-settings"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "lg:hidden",
+              )}
+            >
+              <CalendarDays aria-hidden />
+              Exams and time
+            </a>
+          )}
           <Link
             href="/planner/topics"
             className={buttonVariants({ variant: "outline" })}
@@ -256,7 +268,10 @@ async function PlannerData() {
           )}
         </div>
 
-        <aside className="flex flex-col gap-6 lg:sticky lg:top-20 lg:self-start">
+        <aside
+          id="plan-settings"
+          className="flex scroll-mt-20 flex-col gap-6"
+        >
           <Panel
             title="Exams"
             description={

@@ -121,7 +121,11 @@ export function SessionRow({ session, today, missed = false }: Props) {
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
-        {isRevision && <Badge variant="secondary">Revision</Badge>}
+        {isRevision && (
+          <Badge variant="secondary" className="hidden sm:inline-flex">
+            Revision
+          </Badge>
+        )}
         {skipped && <Badge variant="outline">Skipped</Badge>}
         <span className="w-16 text-right text-xs text-muted-foreground tabular-nums">
           {formatMinutes(session.minutes)}
