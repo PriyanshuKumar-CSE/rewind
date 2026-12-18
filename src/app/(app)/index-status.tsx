@@ -52,7 +52,7 @@ export function IndexStatus() {
   return (
     <div
       role="status"
-      className="fixed bottom-4 left-4 z-20 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border bg-background px-3.5 py-2 text-xs shadow-sm"
+      className="fixed bottom-20 left-4 z-30 md:bottom-4 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border bg-background px-3.5 py-2 text-xs shadow-sm"
     >
       {state.status === "working" ? (
         <>
