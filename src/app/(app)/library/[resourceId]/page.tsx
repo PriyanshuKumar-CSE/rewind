@@ -17,6 +17,7 @@ import { RESOURCE_KIND_LABELS } from "@/lib/validation/resources";
 
 import { StatusBadge } from "../status-badge";
 import { RefreshAfterIndexing } from "../../refresh-after-indexing";
+import { PageText } from "./page-text";
 import { PaperQuestions } from "./paper-questions";
 
 export const metadata: Metadata = { title: "Resource" };
@@ -126,22 +127,25 @@ async function ResourceDetail({ params }: PageProps<"/library/[resourceId]">) {
             Text hasn&apos;t been extracted yet.
           </p>
         ) : (
-          <ol className="mt-4 flex flex-col gap-4">
-            {pages.map((page) => (
-              <li
-                key={page.pageNumber}
-                id={`page-${page.pageNumber}`}
-                className="scroll-mt-20 rounded-xl border bg-card p-5 target:border-primary target:ring-3 target:ring-primary/20"
-              >
-                <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                  {pageLabel} {page.pageNumber}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed whitespace-pre-wrap">
-                  {page.content}
-                </p>
-              </li>
-            ))}
-          </ol>
+          <>
+            {resource.readByOcr && (
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Read from a scan with text recognition (OCR), so some words may
+                be wrong. Correct a page to fix them; search uses your
+                correction.
+              </p>
+            )}
+            <ol className="mt-4 flex flex-col gap-4">
+              {pages.map((page) => (
+                <PageText
+                  key={page.pageNumber}
+                  resourceId={resource.id}
+                  page={page}
+                  pageLabel={pageLabel}
+                />
+              ))}
+            </ol>
+          </>
         )}
       </section>
     </article>

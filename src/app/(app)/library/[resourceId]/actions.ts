@@ -3,11 +3,13 @@
 import { refresh } from "next/cache";
 
 import { DataError } from "@/lib/data/errors";
+import { correctPageText } from "@/lib/data/resources";
 import { saveExamPaper, setQuestionTopic } from "@/lib/data/papers";
 import { errorState, type FormState, readFields } from "@/lib/form-state";
 import { runMutation } from "@/lib/run-mutation";
 import { idSchema } from "@/lib/validation/academic";
 import { reviewedPaperSchema } from "@/lib/validation/papers";
+import { MAX_PAGE_CHARS } from "@/lib/resources/extract";
 
 /** Saves the reviewed questions, sent as JSON from the question editor. */
 export async function saveReviewedPaper(
@@ -62,4 +64,36 @@ export async function changeQuestionTopic(
   }
   refresh();
   return { ok: true };
+}
+
+/** Saves a student's correction of one page's extracted text. */
+export async function correctPage(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const values = readFields(formData, [
+    "resourceId",
+    "pageNumber",
+    "content",
+  ] as const);
+  const resourceId = idSchema.safeParse(values.resourceId);
+  const pageNumber = Number(values.pageNumber);
+  if (!resourceId.success || !Number.isInteger(pageNumber) || pageNumber < 1) {
+    return errorState("This page no longer exists.");
+  }
+  const content = (values.content ?? "").trim();
+  if (!content) {
+    return errorState("The text can't be empty.", values);
+  }
+  if (content.length > MAX_PAGE_CHARS) {
+    return errorState(
+      `A page can hold up to ${MAX_PAGE_CHARS.toLocaleString("en")} characters.`,
+      values,
+    );
+  }
+  return runMutation(
+    () => correctPageText(resourceId.data, pageNumber, content),
+    "Correction saved. Updating search…",
+    values,
+  );
 }

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { requireUser } from "@/lib/auth";
-import { type DbError, fail as failIn } from "@/lib/data/errors";
+import { DataError, type DbError, fail as failIn } from "@/lib/data/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
 import type {
@@ -28,6 +28,8 @@ export type Resource = {
   kind: ResourceKind;
   status: ResourceStatus;
   statusMessage: string | null;
+  /** True when the text was read from a scan or image by OCR. */
+  readByOcr: boolean;
   pageCount: number | null;
   subjectId: string | null;
   storagePath: string;
@@ -35,14 +37,19 @@ export type Resource = {
   updatedAt: string;
 };
 
-export type ResourcePage = { pageNumber: number; content: string };
+export type ResourcePage = {
+  pageNumber: number;
+  content: string;
+  /** True when the student corrected the extracted text by hand. */
+  edited: boolean;
+};
 
 function fail(message: string, error: DbError): never {
   failIn("resources", message, error);
 }
 
 const COLUMNS =
-  "id, title, file_name, mime_type, size_bytes, kind, status, status_message, page_count, subject_id, storage_path, created_at, updated_at";
+  "id, title, file_name, mime_type, size_bytes, kind, status, status_message, ocr_model, page_count, subject_id, storage_path, created_at, updated_at";
 
 type SelectedRow = Pick<
   Row,
@@ -54,6 +61,7 @@ type SelectedRow = Pick<
   | "kind"
   | "status"
   | "status_message"
+  | "ocr_model"
   | "page_count"
   | "subject_id"
   | "storage_path"
@@ -71,6 +79,7 @@ function toResource(row: SelectedRow): Resource {
     kind: row.kind as ResourceKind,
     status: row.status,
     statusMessage: row.status_message,
+    readByOcr: row.ocr_model !== null && row.status === "ready",
     pageCount: row.page_count,
     subjectId: row.subject_id,
     storagePath: row.storage_path,
@@ -113,7 +122,7 @@ export async function getResource(
 
   const pages = await supabase
     .from("resource_pages")
-    .select("page_number, content")
+    .select("page_number, content, edited_at")
     .eq("resource_id", id)
     .order("page_number");
   if (pages.error) fail("Could not load this resource's text.", pages.error);
@@ -123,8 +132,27 @@ export async function getResource(
     pages: pages.data.map((page) => ({
       pageNumber: page.page_number,
       content: page.content,
+      edited: page.edited_at !== null,
     })),
   };
+}
+
+/** Replaces a page's extracted text with the student's correction. */
+export async function correctPageText(
+  resourceId: string,
+  pageNumber: number,
+  content: string,
+): Promise<void> {
+  await requireUser();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("correct_page_text", {
+    target_resource: resourceId,
+    target_page: pageNumber,
+    new_content: content,
+  });
+  if (error?.code === "P0002")
+    throw new DataError("This page no longer exists.");
+  if (error) fail("Could not save the corrected text.", error);
 }
 
 export async function updateResourceDetails(
