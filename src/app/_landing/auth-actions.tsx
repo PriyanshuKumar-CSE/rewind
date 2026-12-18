@@ -44,7 +44,7 @@ async function HeaderForUser() {
   const user = await getCurrentUser();
   if (!user) return <HeaderSignedOut />;
   return (
-    <Link href="/subjects" className={buttonVariants()}>
+    <Link href="/today" className={buttonVariants()}>
       Open Rewind
       <ArrowRight aria-hidden data-icon="inline-end" />
     </Link>
@@ -109,7 +109,7 @@ async function PairForUser(props: ActionProps) {
   return (
     <ActionPair
       {...props}
-      primary={{ href: "/subjects", label: "Open Rewind" }}
+      primary={{ href: "/today", label: "Open Rewind" }}
       secondary={{ href: "/search", label: "Search your library" }}
     />
   );

@@ -8,6 +8,7 @@ import {
   readFields,
   validationError,
 } from "@/lib/form-state";
+import { HOME_PATH, safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 import { credentialsSchema } from "@/lib/validation/auth";
 
@@ -42,7 +43,7 @@ export async function signIn(
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return errorState(authErrorMessage(error.code), keep);
 
-  redirect("/subjects");
+  redirect(safeNext(formData.get("next")));
 }
 
 export async function signUp(
@@ -66,7 +67,7 @@ export async function signUp(
       submittedAt: Date.now(),
     };
   }
-  redirect("/subjects");
+  redirect(HOME_PATH);
 }
 
 export async function signOut(): Promise<void> {

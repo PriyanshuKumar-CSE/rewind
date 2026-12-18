@@ -1,9 +1,16 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+import { safeNext } from "@/lib/safe-next";
 import { updateSession } from "@/lib/supabase/proxy";
 
 /** Pages that need a signed-in user. */
-const PROTECTED_PREFIXES = ["/subjects", "/library", "/search"];
+const PROTECTED_PREFIXES = [
+  "/today",
+  "/subjects",
+  "/planner",
+  "/library",
+  "/search",
+];
 /** Pages that only make sense when signed out. */
 const AUTH_PAGES = ["/login", "/signup"];
 
@@ -30,10 +37,16 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (!userId && matches(pathname, PROTECTED_PREFIXES)) {
-    return redirectTo("/login", request, response);
+    const next = `${pathname}${request.nextUrl.search}`;
+    return redirectTo(
+      `/login?next=${encodeURIComponent(next)}`,
+      request,
+      response,
+    );
   }
   if (userId && matches(pathname, AUTH_PAGES)) {
-    return redirectTo("/subjects", request, response);
+    const next = safeNext(request.nextUrl.searchParams.get("next"));
+    return redirectTo(next, request, response);
   }
   return response;
 }

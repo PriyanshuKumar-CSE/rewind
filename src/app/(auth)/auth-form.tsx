@@ -48,7 +48,20 @@ export function AuthForm({ mode }: { mode: Mode }) {
   );
 
   return (
-    <form action={formAction} noValidate className="flex flex-col gap-5">
+    <form
+      action={formAction}
+      noValidate
+      className="flex flex-col gap-5"
+      onSubmit={(event) => {
+        // Return to the page that asked for sign-in (?next=…).
+        const next = event.currentTarget.elements.namedItem("next");
+        if (next instanceof HTMLInputElement) {
+          next.value =
+            new URLSearchParams(window.location.search).get("next") ?? "";
+        }
+      }}
+    >
+      <input type="hidden" name="next" defaultValue="" />
       <FormMessage state={state} />
       <FieldGroup>
         <Field data-invalid={Boolean(state.fieldErrors?.email)}>
