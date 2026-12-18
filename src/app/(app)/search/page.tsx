@@ -1,6 +1,4 @@
-import { FileText } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -8,9 +6,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { listSubjects, type Subject } from "@/lib/data/academic";
 import { type SearchHit, searchLibrary } from "@/lib/data/search";
 import type { SnippetPart } from "@/lib/search/results";
-import { RESOURCE_KIND_LABELS } from "@/lib/validation/resources";
 import { parseSearchParams, type SearchInput } from "@/lib/validation/search";
 
+import { ResultCard } from "./result-card";
 import { SearchForm } from "./search-form";
 
 export const metadata: Metadata = { title: "Search" };
@@ -84,49 +82,31 @@ function Results({
       </h2>
       <ol className="mt-3 flex flex-col gap-3">
         {hits.map((hit) => (
-          <li key={hit.resourceId} className="rounded-xl border bg-card p-4">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <FileText
-                aria-hidden
-                className="size-4 shrink-0 text-muted-foreground"
-              />
-              <Link
-                href={`/library/${hit.resourceId}`}
-                className="font-medium hover:underline"
-              >
-                {hit.title}
-              </Link>
-              <Badge variant="secondary">
-                {RESOURCE_KIND_LABELS[hit.kind]}
-              </Badge>
-              {hit.titleMatch && <Badge variant="outline">Title match</Badge>}
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {(hit.subjectId && subjectNames.get(hit.subjectId)) ??
-                "No subject"}{" "}
-              · {hit.fileName}
-              {hit.pageCount > 0 &&
-                ` · ${hit.pageCount === 1 ? "1 matching page" : `${hit.pageCount} matching pages`}`}
-            </p>
-            {hit.pages.length > 0 && (
-              <ul className="mt-3 flex flex-col gap-2">
-                {hit.pages.map((page) => (
-                  <li key={page.pageNumber}>
-                    <Link
-                      href={`/library/${hit.resourceId}#page-${page.pageNumber}`}
-                      className="group block rounded-lg px-3 py-2 hover:bg-muted"
-                    >
-                      <span className="text-xs font-medium text-muted-foreground group-hover:text-foreground">
-                        {hit.mimeType === "application/pdf" ? "Page" : "Part"}{" "}
-                        {page.pageNumber}
-                      </span>
-                      <Snippet parts={page.snippet} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
+          <ResultCard
+            key={hit.resourceId}
+            resourceId={hit.resourceId}
+            title={hit.title}
+            kind={hit.kind}
+            mimeType={hit.mimeType}
+            fileName={hit.fileName}
+            subjectName={
+              (hit.subjectId && subjectNames.get(hit.subjectId)) || null
+            }
+            detail={
+              hit.pageCount === 0
+                ? undefined
+                : hit.pageCount === 1
+                  ? "1 matching page"
+                  : `${hit.pageCount} matching pages`
+            }
+            badges={
+              hit.titleMatch && <Badge variant="outline">Title match</Badge>
+            }
+            pages={hit.pages.map((page) => ({
+              pageNumber: page.pageNumber,
+              text: <Snippet parts={page.snippet} />,
+            }))}
+          />
         ))}
       </ol>
     </section>
@@ -134,21 +114,17 @@ function Results({
 }
 
 function Snippet({ parts }: { parts: SnippetPart[] }) {
-  return (
-    <p className="mt-0.5 text-sm leading-relaxed">
-      {parts.map((part, index) =>
-        part.match ? (
-          <mark
-            key={index}
-            className="rounded-sm bg-primary/15 px-0.5 font-medium text-foreground"
-          >
-            {part.text}
-          </mark>
-        ) : (
-          <span key={index}>{part.text}</span>
-        ),
-      )}
-    </p>
+  return parts.map((part, index) =>
+    part.match ? (
+      <mark
+        key={index}
+        className="rounded-sm bg-primary/15 px-0.5 font-medium text-foreground"
+      >
+        {part.text}
+      </mark>
+    ) : (
+      <span key={index}>{part.text}</span>
+    ),
   );
 }
 
