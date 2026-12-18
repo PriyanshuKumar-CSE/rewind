@@ -44,12 +44,24 @@ function fail(message: string, error: DbError): never {
 const COLUMNS =
   "id, title, file_name, mime_type, size_bytes, kind, status, status_message, page_count, subject_id, storage_path, created_at, updated_at";
 
-function toResource(
-  row: Omit<
-    Row,
-    "owner_id" | "content_sha256" | "archived_at" | "search_vector"
-  >,
-): Resource {
+type SelectedRow = Pick<
+  Row,
+  | "id"
+  | "title"
+  | "file_name"
+  | "mime_type"
+  | "size_bytes"
+  | "kind"
+  | "status"
+  | "status_message"
+  | "page_count"
+  | "subject_id"
+  | "storage_path"
+  | "created_at"
+  | "updated_at"
+>;
+
+function toResource(row: SelectedRow): Resource {
   return {
     id: row.id,
     title: row.title,
