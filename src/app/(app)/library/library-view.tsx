@@ -31,6 +31,7 @@ import type { Resource } from "@/lib/data/resources";
 import { formatBytes } from "@/lib/resources/files";
 import { processResource } from "@/lib/resources/upload";
 import { runIndexing } from "@/lib/search/background-index";
+import { useRefreshAfterIndexing } from "@/lib/search/use-refresh-after-indexing";
 import { createClient } from "@/lib/supabase/client";
 import { RESOURCE_KIND_LABELS } from "@/lib/validation/resources";
 
@@ -67,6 +68,8 @@ export function LibraryView({ items, subjects, subjectFilter }: Props) {
   const [dialog, setDialog] = useState<ActiveDialog | null>(null);
   const [dialogKey, setDialogKey] = useState(0);
   const [retrying, startRetry] = useTransition();
+  // Scans become ready when background OCR finishes.
+  useRefreshAfterIndexing();
 
   const subjectNames = new Map(
     subjects.map((subject) => [subject.id, subject.name]),
@@ -88,7 +91,7 @@ export function LibraryView({ items, subjects, subjectFilter }: Props) {
         toast.success(
           status === "ready"
             ? "Text extracted."
-            : "Done. No text was found in this file.",
+            : "No text layer found. Its text will be read with OCR.",
         );
       } catch (error) {
         toast.error(
@@ -208,6 +211,11 @@ export function LibraryView({ items, subjects, subjectFilter }: Props) {
                       {item.statusMessage}
                     </p>
                   )}
+                  {item.status === "needs_ocr" && item.statusMessage && (
+                    <p className="mt-1.5 text-sm text-muted-foreground">
+                      {item.statusMessage}
+                    </p>
+                  )}
                 </div>
                 {canRetry && (
                   <Button
@@ -277,9 +285,9 @@ export function LibraryView({ items, subjects, subjectFilter }: Props) {
             <>
               {" · "}
               <Badge variant="secondary" className="align-middle">
-                No text yet
+                Scan
               </Badge>{" "}
-              items are saved but not searchable until OCR is added.
+              items become searchable once their text has been read (OCR).
             </>
           )}
         </p>

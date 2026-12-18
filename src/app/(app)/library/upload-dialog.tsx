@@ -58,7 +58,7 @@ function describe(result: UploadResult): {
         ? { tone: "ok", text: "Uploaded and text extracted." }
         : {
             tone: "warn",
-            text: "Uploaded. No text found (image or scan); it will be searchable once OCR is added.",
+            text: "Uploaded. It's a scan or image, so its text will be read (OCR) in the background.",
           };
     case "duplicate":
       return {
@@ -219,8 +219,8 @@ export function UploadDialog({
                 />
               </label>
               <FieldDescription>
-                Scanned papers and photos are saved now; their text becomes
-                searchable once OCR is added.
+                Scanned papers and photos are read in the background with text
+                recognition (OCR), then become searchable.
               </FieldDescription>
             </Field>
           </FieldGroup>

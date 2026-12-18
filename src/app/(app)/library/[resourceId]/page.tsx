@@ -16,6 +16,7 @@ import { idSchema } from "@/lib/validation/academic";
 import { RESOURCE_KIND_LABELS } from "@/lib/validation/resources";
 
 import { StatusBadge } from "../status-badge";
+import { RefreshAfterIndexing } from "../../refresh-after-indexing";
 import { PaperQuestions } from "./paper-questions";
 
 export const metadata: Metadata = { title: "Resource" };
@@ -103,6 +104,8 @@ async function ResourceDetail({ params }: PageProps<"/library/[resourceId]">) {
         />
       )}
 
+      {resource.status === "needs_ocr" && <RefreshAfterIndexing />}
+
       <section aria-labelledby="extracted-heading" className="mt-8">
         <h2 id="extracted-heading" className="font-medium">
           Extracted text
@@ -114,9 +117,9 @@ async function ResourceDetail({ params }: PageProps<"/library/[resourceId]">) {
           </p>
         ) : resource.status === "needs_ocr" ? (
           <p className="mt-2 text-sm text-muted-foreground">
-            No text layer was found. This looks like an image or a scanned
-            document. The original is saved, and its text will become searchable
-            once text recognition (OCR) is added.
+            {resource.statusMessage ??
+              "This is an image or a scanned document, so its text is being read with text recognition (OCR) in the background. It becomes searchable once that finishes."}{" "}
+            The original is saved and can be opened.
           </p>
         ) : pages.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">

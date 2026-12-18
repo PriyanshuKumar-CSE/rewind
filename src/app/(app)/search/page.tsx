@@ -76,8 +76,8 @@ function Results({
         <p className="mt-1 text-sm text-muted-foreground">
           Pages with a similar meaning are shown below. You can also try other
           words{input.subjectId || input.kind ? " or clear the filters" : ""}.
-          Scanned files marked &ldquo;Needs OCR&rdquo; can&apos;t be searched
-          yet.
+          Scans are searchable once their text has been read (OCR) in the
+          background.
         </p>
       </div>
     );

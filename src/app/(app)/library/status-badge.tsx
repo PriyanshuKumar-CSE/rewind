@@ -22,9 +22,9 @@ const STATUS: Record<
     hint: "Text extracted and ready for search.",
   },
   needs_ocr: {
-    label: "No text yet",
+    label: "Scan",
     className: "bg-warning/15 text-foreground",
-    hint: "This is an image or a scanned document. It's saved, and its text will become searchable once text recognition (OCR) is added.",
+    hint: "An image or scanned document. Rewind reads its text (OCR) in the background while it's open; until then, or if nothing is readable, it isn't searchable.",
   },
   failed: {
     label: "Failed",
