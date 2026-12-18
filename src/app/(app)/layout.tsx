@@ -1,0 +1,45 @@
+import Link from "next/link";
+import { Suspense } from "react";
+
+import { Skeleton } from "@/components/ui/skeleton";
+import { Toaster } from "@/components/ui/sonner";
+import { requireUser } from "@/lib/auth";
+
+import { UserMenu } from "./user-menu";
+
+async function CurrentUserMenu() {
+  const user = await requireUser();
+  return <UserMenu email={user.email} />;
+}
+
+export default function AppLayout({ children }: LayoutProps<"/">) {
+  return (
+    <div className="flex min-h-full flex-1 flex-col">
+      <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-6 px-4 sm:px-6">
+          <Link href="/subjects" className="font-semibold text-primary">
+            Rewind
+          </Link>
+          <nav
+            aria-label="Main"
+            className="flex flex-1 items-center gap-1 text-sm"
+          >
+            <Link
+              href="/subjects"
+              className="rounded-md px-2.5 py-1.5 font-medium text-foreground hover:bg-muted"
+            >
+              Subjects
+            </Link>
+          </nav>
+          <Suspense fallback={<Skeleton className="size-8 rounded-lg" />}>
+            <CurrentUserMenu />
+          </Suspense>
+        </div>
+      </header>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        {children}
+      </main>
+      <Toaster position="bottom-right" />
+    </div>
+  );
+}

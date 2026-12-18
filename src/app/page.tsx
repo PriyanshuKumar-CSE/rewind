@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   BookOpenText,
   CalendarClock,
@@ -5,6 +6,8 @@ import {
   type LucideIcon,
   ScrollText,
 } from "lucide-react";
+
+import { buttonVariants } from "@/components/ui/button";
 
 type Capability = {
   icon: LucideIcon;
@@ -54,6 +57,17 @@ export default function Home() {
           realistic study plans. The core features work without any paid AI
           service.
         </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/signup" className={buttonVariants({ size: "lg" })}>
+            Create an account
+          </Link>
+          <Link
+            href="/login"
+            className={buttonVariants({ size: "lg", variant: "outline" })}
+          >
+            Sign in
+          </Link>
+        </div>
       </header>
 
       <section aria-labelledby="capabilities-heading" className="mt-14">
@@ -74,7 +88,7 @@ export default function Home() {
       </section>
 
       <p className="mt-14 text-sm text-muted-foreground">
-        Rewind is in early development. Accounts and uploads are coming next.
+        Rewind is in early development. Uploads and search are coming next.
       </p>
     </main>
   );

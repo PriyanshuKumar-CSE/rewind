@@ -50,3 +50,5 @@ CLAUDE.local.md
 # supabase local state
 supabase/.branches
 supabase/.temp
+playwright-report/
+test-results/

@@ -30,26 +30,35 @@ your browser, and your files are private to your account.
 
 ## Local development
 
-Requirements: Node.js 20.9 or newer and npm. From Milestone 1, you also need
-Docker, which the Supabase CLI uses to run a local database.
+Requirements: Node.js 20.9 or newer, npm and Docker (the Supabase CLI runs a
+local Postgres, Auth and Storage stack in Docker).
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in values once Supabase is set up
-npm run dev                  # http://localhost:3000
+npm run db:start      # start local Supabase; applies migrations
+npx supabase status -o env   # shows API_URL and PUBLISHABLE_KEY
+cp .env.example .env.local   # paste those two values in
+npm run dev           # http://localhost:3000
 ```
+
+Local email confirmation is off, so you can sign up with any email address.
 
 ## Scripts
 
-| Command             | What it does                               |
-| ------------------- | ------------------------------------------ |
-| `npm run dev`       | Start the development server               |
-| `npm run build`     | Production build                           |
-| `npm run lint`      | ESLint                                     |
-| `npm run typecheck` | TypeScript type-check                      |
-| `npm run test`      | Unit tests (Vitest)                        |
-| `npm run check`     | Lint, type-check, test and build, in order |
-| `npm run format`    | Format the codebase with Prettier          |
+| Command             | What it does                                            |
+| ------------------- | ------------------------------------------------------- |
+| `npm run dev`       | Start the development server                            |
+| `npm run build`     | Production build                                        |
+| `npm run lint`      | ESLint                                                  |
+| `npm run typecheck` | Generate route types and run the TypeScript checker     |
+| `npm run test`      | Unit tests (Vitest)                                     |
+| `npm run test:db`   | Ownership/RLS tests against the local database          |
+| `npm run test:e2e`  | End-to-end browser tests (Playwright; needs local DB)   |
+| `npm run check`     | Lint, type-check, unit tests and build, in order        |
+| `npm run db:start`  | Start the local Supabase stack                          |
+| `npm run db:reset`  | Recreate the local database from `supabase/migrations/` |
+| `npm run db:types`  | Regenerate `src/lib/supabase/database.types.ts`         |
+| `npm run format`    | Format the codebase with Prettier                       |
 
 ## Environment variables
 
