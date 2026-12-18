@@ -49,7 +49,9 @@ export function IndexStatus() {
             <span>
               {state.phase === "files"
                 ? `Indexing for search by meaning · ${state.done + 1} of ${state.total}`
-                : `Matching syllabus topics to your files · ${state.done} of ${state.total}`}
+                : state.phase === "topics"
+                  ? `Matching syllabus topics to your files · ${state.done} of ${state.total}`
+                  : `Matching exam questions to topics · ${state.done} of ${state.total}`}
             </span>
           )}
         </>

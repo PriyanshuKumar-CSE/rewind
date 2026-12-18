@@ -119,3 +119,39 @@ export async function embedTopics(
     throw new Error("Could not save topic matches.");
   }
 }
+
+export type QuestionTarget = { id: string; text: string };
+
+/** Reviewed past-paper questions without an embedding from the current model. */
+export async function listUnembeddedQuestions(
+  supabase: Client,
+): Promise<QuestionTarget[]> {
+  const { data, error } = await supabase
+    .from("exam_questions")
+    .select("id, text")
+    .or(`embedding_model.is.null,embedding_model.neq.${MODEL_VERSION}`)
+    .limit(1000);
+  if (error) throw new Error("Could not check which questions need matching.");
+  return data;
+}
+
+export async function embedQuestions(
+  supabase: Client,
+  questions: QuestionTarget[],
+): Promise<void> {
+  const vectors = await embedTexts(questions.map((q) => q.text));
+  const results = await Promise.all(
+    questions.map((question, i) =>
+      supabase
+        .from("exam_questions")
+        .update({
+          embedding: toPgVector(vectors[i]),
+          embedding_model: MODEL_VERSION,
+        })
+        .eq("id", question.id),
+    ),
+  );
+  if (results.some((result) => result.error)) {
+    throw new Error("Could not save question matches.");
+  }
+}

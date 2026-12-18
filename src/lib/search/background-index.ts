@@ -4,21 +4,23 @@ import { createClient } from "@/lib/supabase/client";
 
 import { type ModelProgress, onModelProgress } from "./embedder";
 import {
+  embedQuestions,
   embedTopics,
   indexResource,
+  listUnembeddedQuestions,
   listUnembeddedTopics,
   listUnindexed,
 } from "./indexer";
 
-/** Topics embedded per batch. */
-const TOPIC_BATCH = 16;
+/** Topics or questions embedded per batch. */
+const BATCH = 16;
 
 export type IndexState =
   | { status: "idle" }
   | {
       status: "working";
-      /** What is being indexed: uploaded files or syllabus topics. */
-      phase: "files" | "topics";
+      /** What is being indexed: files, syllabus topics or exam questions. */
+      phase: "files" | "topics" | "questions";
       done: number;
       total: number;
       download: ModelProgress | null;
@@ -56,6 +58,32 @@ if (typeof window !== "undefined") {
   });
 }
 
+/** Embeds a list in batches, reporting progress; returns failed batches. */
+async function embedInBatches<T>(
+  phase: "topics" | "questions",
+  list: () => Promise<T[]>,
+  embed: (items: T[]) => Promise<void>,
+): Promise<number> {
+  const items = await list();
+  let failed = 0;
+  for (let start = 0; start < items.length; start += BATCH) {
+    setState({
+      status: "working",
+      phase,
+      done: start,
+      total: items.length,
+      download: state.status === "working" ? state.download : null,
+    });
+    try {
+      await embed(items.slice(start, start + BATCH));
+    } catch (error) {
+      failed += 1;
+      console.error(`[indexing ${phase}]`, error);
+    }
+  }
+  return failed;
+}
+
 /**
  * Indexes every ready resource that isn't indexed yet. Calling it while a
  * run is in progress schedules one more pass, so new uploads are picked up.
@@ -89,22 +117,16 @@ export async function runIndexing(): Promise<void> {
         }
       }
 
-      const topics = await listUnembeddedTopics(supabase);
-      for (let start = 0; start < topics.length; start += TOPIC_BATCH) {
-        setState({
-          status: "working",
-          phase: "topics",
-          done: start,
-          total: topics.length,
-          download: state.status === "working" ? state.download : null,
-        });
-        try {
-          await embedTopics(supabase, topics.slice(start, start + TOPIC_BATCH));
-        } catch (error) {
-          failed += 1;
-          console.error("[indexing topics]", error);
-        }
-      }
+      failed += await embedInBatches(
+        "topics",
+        () => listUnembeddedTopics(supabase),
+        (items) => embedTopics(supabase, items),
+      );
+      failed += await embedInBatches(
+        "questions",
+        () => listUnembeddedQuestions(supabase),
+        (items) => embedQuestions(supabase, items),
+      );
     } while (rerun);
   } catch (error) {
     failed = Math.max(failed, 1);
