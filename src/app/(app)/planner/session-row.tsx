@@ -109,7 +109,13 @@ export function SessionRow({ session, today, missed = false }: Props) {
               {title}
             </Link>
           ) : (
-            title
+            <Link
+              href={`/subjects/${session.subjectId}`}
+              title="Open the subject's syllabus and past papers"
+              className="hover:underline"
+            >
+              {title}
+            </Link>
           )}
         </p>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
