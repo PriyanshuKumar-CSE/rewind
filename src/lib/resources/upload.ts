@@ -6,7 +6,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/lib/supabase/database.types";
 
-import { type Extraction, extractPdf, extractPlainText } from "./extract";
+import {
+  type ExtractedPage,
+  type Extraction,
+  extractPdf,
+  extractPlainText,
+} from "./extract";
 import {
   checkFile,
   sha256Hex,
@@ -38,8 +43,30 @@ async function extract(blob: Blob, mimeType: string): Promise<Extraction> {
   if (mimeType.startsWith("text/")) {
     return extractPlainText(await blob.text());
   }
-  // Images are stored now and become searchable once OCR is added.
+  // Images have no text layer: background OCR reads them (see ocr.ts).
   return { pages: [], pageCount: 1, status: "needs_ocr" };
+}
+
+/** Replaces a resource's extracted pages, e.g. after a retry or OCR. */
+export async function replacePages(
+  supabase: Client,
+  resourceId: string,
+  pages: ExtractedPage[],
+): Promise<void> {
+  const cleared = await supabase
+    .from("resource_pages")
+    .delete()
+    .eq("resource_id", resourceId);
+  if (cleared.error) throw new Error("Could not save the extracted text.");
+  for (let i = 0; i < pages.length; i += PAGE_BATCH) {
+    const batch = pages.slice(i, i + PAGE_BATCH).map((page) => ({
+      resource_id: resourceId,
+      page_number: page.pageNumber,
+      content: page.content,
+    }));
+    const { error } = await supabase.from("resource_pages").insert(batch);
+    if (error) throw new Error("Could not save the extracted text.");
+  }
 }
 
 async function setStatus(
@@ -50,6 +77,7 @@ async function setStatus(
     status_message?: string | null;
     page_count?: number;
     embedding_model?: null;
+    ocr_model?: null;
   } = {},
 ) {
   const { error } = await supabase
@@ -68,9 +96,11 @@ export async function processResource(
   resource: { id: string; mimeType: string; storagePath: string },
   file?: Blob,
 ): Promise<"ready" | "needs_ocr"> {
-  // Old passages go with the old pages, so the resource needs re-indexing.
+  // Old passages go with the old pages, so the resource needs re-indexing,
+  // and a scan is read again by OCR.
   await setStatus(supabase, resource.id, "processing", {
     embedding_model: null,
+    ocr_model: null,
   });
   try {
     let blob = file;
@@ -84,20 +114,7 @@ export async function processResource(
 
     const result = await extract(blob, resource.mimeType);
 
-    const cleared = await supabase
-      .from("resource_pages")
-      .delete()
-      .eq("resource_id", resource.id);
-    if (cleared.error) throw new Error("Could not save the extracted text.");
-    for (let i = 0; i < result.pages.length; i += PAGE_BATCH) {
-      const batch = result.pages.slice(i, i + PAGE_BATCH).map((page) => ({
-        resource_id: resource.id,
-        page_number: page.pageNumber,
-        content: page.content,
-      }));
-      const { error } = await supabase.from("resource_pages").insert(batch);
-      if (error) throw new Error("Could not save the extracted text.");
-    }
+    await replacePages(supabase, resource.id, result.pages);
 
     await setStatus(supabase, resource.id, result.status, {
       page_count: result.pageCount,
