@@ -268,10 +268,7 @@ async function PlannerData() {
           )}
         </div>
 
-        <aside
-          id="plan-settings"
-          className="flex scroll-mt-20 flex-col gap-6"
-        >
+        <aside id="plan-settings" className="flex scroll-mt-20 flex-col gap-6">
           <Panel
             title="Exams"
             description={
