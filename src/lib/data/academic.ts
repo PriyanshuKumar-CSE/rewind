@@ -1,12 +1,15 @@
 import "server-only";
 
 import { requireUser } from "@/lib/auth";
+import { type DbError, fail as failIn } from "@/lib/data/errors";
 import { createClient } from "@/lib/supabase/server";
 import type { PeriodInput, SubjectInput } from "@/lib/validation/academic";
 
 // Data access for semesters and subjects. Every function resolves the
 // signed-in user itself; row-level security enforces ownership in the
 // database, and the explicit owner filters keep queries index-friendly.
+
+export { DataError } from "@/lib/data/errors";
 
 export type Period = {
   id: string;
@@ -24,17 +27,8 @@ export type Subject = {
   archivedAt: string | null;
 };
 
-export class DataError extends Error {}
-
-type DbError = { code?: string; message: string } | null;
-
-/** Logs the database error code (never row details) and throws a safe message. */
 function fail(message: string, error: DbError): never {
-  console.error("[data/academic]", message, {
-    code: error?.code,
-    reason: error?.message ?? "no matching row",
-  });
-  throw new DataError(message);
+  failIn("academic", message, error);
 }
 
 export async function listPeriods(): Promise<Period[]> {
