@@ -55,12 +55,30 @@ test("scanned pages are read with OCR and become searchable", async ({
 
   await page.getByRole("link", { name: "scanned notes" }).click();
   await expect(page.getByText(/waits-for graph/)).toBeVisible();
+  await expect(
+    page.getByText(/Read from a scan with text recognition/),
+  ).toBeVisible();
 
-  // The recognized words are found by keyword search.
+  // OCR text can be corrected by hand, and search uses the correction.
+  await page
+    .getByRole("button", { name: "Correct the text of page 1" })
+    .click();
+  const text = page.getByLabel("Text of page 1");
+  await text.fill(`${await text.inputValue()}\nWound-wait avoids starvation.`);
+  await page.getByRole("button", { name: "Save correction" }).click();
+  await expect(page.getByText("Corrected", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Wound-wait avoids starvation/)).toBeVisible();
+
+  // Recognized and corrected words are found by keyword search.
   await page.getByRole("link", { name: "Search" }).click();
   await page.getByRole("searchbox").fill("photosynthesis glucose");
   await page.keyboard.press("Enter");
   await expect(
     page.getByRole("link", { name: /board photo/ }).first(),
+  ).toBeVisible();
+  await page.getByRole("searchbox").fill("starvation");
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("link", { name: /scanned notes/ }).first(),
   ).toBeVisible();
 });
