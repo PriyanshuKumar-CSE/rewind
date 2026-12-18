@@ -10,6 +10,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -336,7 +337,14 @@ function SubjectCard({
     <li className="flex items-start gap-3 rounded-xl border bg-card p-4">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="truncate font-medium">{subject.name}</h3>
+          <h3 className="truncate font-medium">
+            <Link
+              href={`/subjects/${subject.id}`}
+              className="hover:underline focus-visible:underline"
+            >
+              {subject.name}
+            </Link>
+          </h3>
           {subject.code && <Badge variant="secondary">{subject.code}</Badge>}
           {isArchived && <Badge variant="outline">Archived</Badge>}
         </div>
