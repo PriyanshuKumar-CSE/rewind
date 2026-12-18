@@ -15,6 +15,8 @@ const notesPdf = Buffer.from(
 const scannedPdf = Buffer.from(buildTestPdf([[], []]));
 
 test("upload, read, edit, open and delete a resource", async ({ page }) => {
+  // Includes background OCR of the blank scan (first run downloads the engine).
+  test.setTimeout(120_000);
   await signUp(page);
   await page.getByRole("link", { name: "Library" }).click();
   await expect(
@@ -37,14 +39,18 @@ test("upload, read, edit, open and delete a resource", async ({ page }) => {
     },
   ]);
   await expect(dialog.getByText("Uploaded and text extracted.")).toBeVisible();
-  await expect(dialog.getByText(/No text found/)).toBeVisible();
+  await expect(dialog.getByText(/It's a scan or image/)).toBeVisible();
   await expect(dialog.getByText(/isn't a supported file/)).toBeVisible();
   await dialog.getByRole("button", { name: "Done" }).click();
 
   const list = page.getByRole("list").filter({ hasText: "dbms unit 2" });
   await expect(list.getByRole("link", { name: "dbms unit 2" })).toBeVisible();
   await expect(list.getByText("Ready")).toBeVisible();
-  await expect(list.getByText("No text yet")).toBeVisible();
+  await expect(list.getByText("Scan", { exact: true })).toBeVisible();
+  // A blank scan is read in the background and found to have no text.
+  await expect(
+    list.getByText("Text recognition found no readable text in this file."),
+  ).toBeVisible({ timeout: 60_000 });
 
   // Uploading the same file again is detected as a duplicate.
   const again = await upload(page, [
