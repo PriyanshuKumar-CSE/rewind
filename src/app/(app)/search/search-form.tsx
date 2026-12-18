@@ -44,8 +44,8 @@ export function SearchForm({ input, subjects }: Props) {
           Search
         </Button>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <div className="w-48">
+      <div className="flex gap-2">
+        <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
           <label htmlFor="search-subject" className="sr-only">
             Subject
           </label>
@@ -63,7 +63,7 @@ export function SearchForm({ input, subjects }: Props) {
             ))}
           </NativeSelect>
         </div>
-        <div className="w-40">
+        <div className="min-w-0 flex-1 sm:w-40 sm:flex-none">
           <label htmlFor="search-kind" className="sr-only">
             Type
           </label>
