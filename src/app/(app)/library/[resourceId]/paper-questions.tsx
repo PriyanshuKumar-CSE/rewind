@@ -10,6 +10,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import type { ExamPaper, SavedQuestion, TopicOption } from "@/lib/data/papers";
 import type { PaperDraft } from "@/lib/papers/extract";
 import { paperDate } from "@/lib/papers/format";
+import { useRefreshAfterIndexing } from "@/lib/search/use-refresh-after-indexing";
 
 import { changeQuestionTopic } from "./actions";
 import { QuestionEditor } from "./question-editor";
@@ -29,6 +30,7 @@ type Props = {
 export function PaperQuestions(props: Props) {
   const { saved, draft, subject } = props;
   const [editing, setEditing] = useState(false);
+  useRefreshAfterIndexing();
 
   return (
     <section aria-labelledby="questions-heading" className="mt-8">

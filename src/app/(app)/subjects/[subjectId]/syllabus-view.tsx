@@ -2,8 +2,7 @@
 
 import { ChevronRight, ListTree, Pencil } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,11 +11,7 @@ import type {
   SyllabusTopic,
   SyllabusUnitView,
 } from "@/lib/data/syllabus";
-import {
-  getIndexState,
-  getServerIndexState,
-  subscribeIndexState,
-} from "@/lib/search/background-index";
+import { useRefreshAfterIndexing } from "@/lib/search/use-refresh-after-indexing";
 import { toOutline } from "@/lib/syllabus/parse";
 
 import { SyllabusDialog } from "./syllabus-dialog";
@@ -32,23 +27,8 @@ type Props = {
 const PAGES_SHOWN = 5;
 
 export function SyllabusView({ subjectId, units, sources, fileCount }: Props) {
-  const router = useRouter();
   const [dialogKey, setDialogKey] = useState<number | null>(null);
-  const indexState = useSyncExternalStore(
-    subscribeIndexState,
-    getIndexState,
-    getServerIndexState,
-  );
-
-  // Coverage is computed on the server: refresh once background matching ends.
-  const wasWorking = useRef(false);
-  useEffect(() => {
-    if (indexState.status === "working") wasWorking.current = true;
-    else if (wasWorking.current) {
-      wasWorking.current = false;
-      router.refresh();
-    }
-  }, [indexState.status, router]);
+  useRefreshAfterIndexing();
 
   const topics = units.flatMap((unit) => unit.topics);
   const covered = topics.filter((topic) => topic.pages.length > 0).length;
