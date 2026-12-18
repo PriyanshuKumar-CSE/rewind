@@ -7,13 +7,16 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listSubjects } from "@/lib/data/academic";
+import { getExamPaper, listTopicOptions } from "@/lib/data/papers";
 import { getResource } from "@/lib/data/resources";
+import { extractPaper } from "@/lib/papers/extract";
 import { formatBytes } from "@/lib/resources/files";
 import { withInterruptedFlag } from "@/lib/resources/status";
 import { idSchema } from "@/lib/validation/academic";
 import { RESOURCE_KIND_LABELS } from "@/lib/validation/resources";
 
 import { StatusBadge } from "../status-badge";
+import { PaperQuestions } from "./paper-questions";
 
 export const metadata: Metadata = { title: "Resource" };
 
@@ -28,9 +31,28 @@ async function ResourceDetail({ params }: PageProps<"/library/[resourceId]">) {
   if (!found) notFound();
   const { resource, pages } = found;
 
-  const subjectName = subjects.find((s) => s.id === resource.subjectId)?.name;
+  const subject = subjects.find((s) => s.id === resource.subjectId) ?? null;
   const [{ interrupted }] = withInterruptedFlag([resource]);
   const status = interrupted ? "interrupted" : resource.status;
+  const pageLabel = resource.mimeType === "application/pdf" ? "Page" : "Part";
+
+  const isPaper =
+    resource.kind === "pyq" && resource.status === "ready" && pages.length > 0;
+  const [saved, topics] = isPaper
+    ? await Promise.all([
+        getExamPaper(resource.id, subject?.id ?? null),
+        subject ? listTopicOptions(subject.id) : [],
+      ])
+    : [null, []];
+  // Extraction is cheap and pure, so the draft is made on each visit until
+  // the student saves a reviewed version.
+  const draft =
+    isPaper && !saved
+      ? extractPaper(pages, {
+          title: resource.title,
+          fileName: resource.fileName,
+        })
+      : null;
 
   return (
     <article>
@@ -52,7 +74,7 @@ async function ResourceDetail({ params }: PageProps<"/library/[resourceId]">) {
           </div>
           <p className="mt-1.5 text-sm text-muted-foreground">
             {RESOURCE_KIND_LABELS[resource.kind]} ·{" "}
-            {subjectName ?? "No subject"} · {resource.fileName} ·{" "}
+            {subject?.name ?? "No subject"} · {resource.fileName} ·{" "}
             {formatBytes(resource.sizeBytes)}
           </p>
         </div>
@@ -68,6 +90,18 @@ async function ResourceDetail({ params }: PageProps<"/library/[resourceId]">) {
           </a>
         )}
       </header>
+
+      {isPaper && (
+        <PaperQuestions
+          resourceId={resource.id}
+          subject={subject && { id: subject.id, name: subject.name }}
+          pageCount={pages.length}
+          pageLabel={pageLabel}
+          saved={saved}
+          draft={draft}
+          topics={topics}
+        />
+      )}
 
       <section aria-labelledby="extracted-heading" className="mt-8">
         <h2 id="extracted-heading" className="font-medium">
@@ -97,9 +131,7 @@ async function ResourceDetail({ params }: PageProps<"/library/[resourceId]">) {
                 className="scroll-mt-20 rounded-xl border bg-card p-5 target:border-primary target:ring-3 target:ring-primary/20"
               >
                 <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                  {resource.mimeType === "application/pdf"
-                    ? `Page ${page.pageNumber}`
-                    : `Part ${page.pageNumber}`}
+                  {pageLabel} {page.pageNumber}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed whitespace-pre-wrap">
                   {page.content}
