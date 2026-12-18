@@ -68,6 +68,55 @@ export type Database = {
         };
         Relationships: [];
       };
+      resource_chunks: {
+        Row: {
+          chunk_index: number;
+          content: string;
+          created_at: string;
+          embedding: string;
+          id: string;
+          owner_id: string;
+          page_number: number;
+          resource_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chunk_index: number;
+          content: string;
+          created_at?: string;
+          embedding: string;
+          id?: string;
+          owner_id?: string;
+          page_number: number;
+          resource_id: string;
+        };
+        Update: {
+          chunk_index?: number;
+          content?: string;
+          created_at?: string;
+          embedding?: string;
+          id?: string;
+          owner_id?: string;
+          page_number?: number;
+          resource_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "resource_chunks_page_fkey";
+            columns: ["resource_id", "page_number"];
+            isOneToOne: false;
+            referencedRelation: "resource_pages";
+            referencedColumns: ["resource_id", "page_number"];
+          },
+          {
+            foreignKeyName: "resource_chunks_resource_same_owner_fkey";
+            columns: ["resource_id", "owner_id"];
+            isOneToOne: false;
+            referencedRelation: "resources";
+            referencedColumns: ["id", "owner_id"];
+          },
+        ];
+      };
       resource_pages: {
         Row: {
           content: string;
@@ -112,6 +161,7 @@ export type Database = {
           archived_at: string | null;
           content_sha256: string;
           created_at: string;
+          embedding_model: string | null;
           file_name: string;
           id: string;
           kind: string;
@@ -132,6 +182,7 @@ export type Database = {
           archived_at?: string | null;
           content_sha256: string;
           created_at?: string;
+          embedding_model?: string | null;
           file_name: string;
           id?: string;
           kind?: string;
@@ -151,6 +202,7 @@ export type Database = {
           archived_at?: string | null;
           content_sha256?: string;
           created_at?: string;
+          embedding_model?: string | null;
           file_name?: string;
           id?: string;
           kind?: string;
@@ -226,6 +278,21 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      match_chunks: {
+        Args: {
+          kind_filter?: string;
+          match_count?: number;
+          min_similarity?: number;
+          query_embedding: string;
+          subject_filter?: string;
+        };
+        Returns: {
+          content: string;
+          page_number: number;
+          resource_id: string;
+          similarity: number;
+        }[];
+      };
       search_library: {
         Args: {
           kind_filter?: string;
