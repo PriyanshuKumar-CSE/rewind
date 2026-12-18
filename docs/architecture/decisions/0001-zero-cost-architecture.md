@@ -89,3 +89,28 @@ can be changed by re-embedding.
   where processing happens.
 - Optional LLM features (grounded explanations, generated practice questions)
   stay behind a provider-neutral adapter and are off by default.
+
+## Addendum: OCR (2026-12-19)
+
+Scans and images are read with `tesseract.js` 7 (Apache-2.0) in the
+student's browser, as planned above. Uploads stay fast: a file without a text
+layer is saved as `needs_ocr`, and the background run that builds the search
+index reads it first, before indexing. PDF pages are rendered to a canvas
+about 2000 px wide (roughly 240 DPI); images are drawn onto a canvas, and
+small ones are enlarged 2×. The engine and its English model (a few MB) are
+downloaded from the jsDelivr CDN on first use and cached by the browser; the
+worker is terminated when the run ends to free its memory.
+
+Lines that are mostly stray symbols are dropped, and so are pages whose mean
+word confidence is below 30. A file stays `needs_ocr`, with a note, when
+nothing readable is found. `resources.ocr_model` records the recognizer
+version that tried a file, so it isn't retried on every visit. Reprocessing
+the file, or a new recognizer version, reads it again. Files are read up to
+300 pages.
+
+OCR text is marked as such on the resource page, and any page's text can be
+corrected (`correct_page_text`, `resource_pages.edited_at`). Keyword search
+updates immediately. The resource is re-indexed for search by meaning.
+
+Limits: English only, printed text (handwriting is read poorly), and the
+work happens while Rewind is open in a tab.
