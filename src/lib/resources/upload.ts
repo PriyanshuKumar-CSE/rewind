@@ -46,7 +46,11 @@ async function setStatus(
   supabase: Client,
   id: string,
   status: "processing" | "ready" | "needs_ocr" | "failed",
-  extra: { status_message?: string | null; page_count?: number } = {},
+  extra: {
+    status_message?: string | null;
+    page_count?: number;
+    embedding_model?: null;
+  } = {},
 ) {
   const { error } = await supabase
     .from("resources")
@@ -64,7 +68,10 @@ export async function processResource(
   resource: { id: string; mimeType: string; storagePath: string },
   file?: Blob,
 ): Promise<"ready" | "needs_ocr"> {
-  await setStatus(supabase, resource.id, "processing");
+  // Old passages go with the old pages, so the resource needs re-indexing.
+  await setStatus(supabase, resource.id, "processing", {
+    embedding_model: null,
+  });
   try {
     let blob = file;
     if (!blob) {
