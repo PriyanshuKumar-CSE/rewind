@@ -1,7 +1,5 @@
 import { ChevronRight } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
-
 type Topic = {
   title: string;
   pages: number;
@@ -23,18 +21,17 @@ const TOPICS: Topic[] = [
 export function CoveragePreview() {
   return (
     <figure className="w-full">
-      <div
-        aria-hidden
-        className="rounded-2xl border bg-card shadow-[0_24px_60px_-28px] shadow-primary/20"
-      >
+      <div aria-hidden className="rounded-xl border bg-card">
         <div className="flex items-baseline justify-between gap-2 border-b px-4 py-3.5">
           <span className="font-medium">Unit 3: Normalization</span>
-          <span className="text-xs text-muted-foreground">3/4 covered</span>
+          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+            3/4 covered
+          </span>
         </div>
-        <ul className="divide-y">
+        <ul className="py-1">
           {TOPICS.map((topic) => (
             <li key={topic.title}>
-              <div className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+              <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
                 <span className="flex items-center gap-1.5">
                   {topic.pages > 0 && (
                     <ChevronRight
@@ -48,22 +45,19 @@ export function CoveragePreview() {
                   {topic.title}
                 </span>
                 {topic.pages > 0 ? (
-                  <Badge variant="secondary" className="text-success">
+                  <span className="shrink-0 font-mono text-xs text-success tabular-nums">
                     {topic.pages} pages
-                  </Badge>
+                  </span>
                 ) : (
-                  <Badge
-                    variant="outline"
-                    className="border-warning/50 text-foreground"
-                  >
+                  <span className="shrink-0 font-mono text-xs text-warning">
                     No material yet
-                  </Badge>
+                  </span>
                 )}
               </div>
               {topic.open && (
-                <ul className="flex flex-col gap-1.5 px-4 pb-3.5 pl-10">
+                <ul className="flex flex-col gap-1 px-4 pb-3 pl-10">
                   {topic.open.map((page) => (
-                    <li key={page} className="text-sm text-muted-foreground">
+                    <li key={page} className="text-xs text-muted-foreground">
                       {page}
                     </li>
                   ))}

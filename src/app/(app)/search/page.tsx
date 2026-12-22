@@ -57,7 +57,7 @@ function Results({
 }) {
   if (!input.query) {
     return (
-      <p className="mt-10 text-sm text-muted-foreground">
+      <p className="mt-auto pt-12 text-xs leading-relaxed text-muted-foreground italic">
         Search the text of everything you&apos;ve uploaded, or describe what you
         remember, like &ldquo;splitting a table without losing data&rdquo;.
         Words are matched loosely, so &ldquo;normalise&rdquo; also finds
@@ -161,9 +161,9 @@ function SearchSkeleton() {
 
 export default function SearchPage(props: PageProps<"/search">) {
   return (
-    <div>
+    <div className="flex min-h-[calc(100svh-9rem)] flex-col">
       <h1 className="text-2xl font-semibold tracking-tight">Search</h1>
-      <p className="mt-1.5 mb-6 text-sm text-muted-foreground">
+      <p className="mt-1.5 mb-12 text-sm text-muted-foreground">
         Find the page you remember across all your notes and past papers.
       </p>
       <Suspense fallback={<SearchSkeleton />}>

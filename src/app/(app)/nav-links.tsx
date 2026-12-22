@@ -21,10 +21,10 @@ type NavLink = {
 };
 
 const LINKS: NavLink[] = [
-  { href: "/today", label: "Today", icon: Sun },
-  { href: "/subjects", label: "Subjects", icon: BookOpen },
+  { href: "/today", label: "Dashboard", icon: Sun },
   { href: "/planner", label: "Study plan", short: "Plan", icon: CalendarDays },
   { href: "/library", label: "Library", icon: FolderOpen },
+  { href: "/subjects", label: "Subjects", icon: BookOpen },
   { href: "/search", label: "Search", icon: Search },
 ];
 
@@ -90,8 +90,8 @@ function Links({
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-md px-2.5 py-1.5 font-medium whitespace-nowrap hover:bg-muted",
-              active ? "bg-muted text-foreground" : "text-muted-foreground",
+              "px-3.5 py-2 font-medium whitespace-nowrap transition-colors hover:text-primary",
+              active ? "text-foreground" : "text-muted-foreground",
             )}
           >
             {label}

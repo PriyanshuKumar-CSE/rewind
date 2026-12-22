@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { Logo } from "@/components/logo";
 import { SearchShortcut } from "@/components/search-shortcut";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { TimeZoneCookie } from "@/components/time-zone-cookie";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/sonner";
@@ -21,26 +22,27 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-6 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-6 px-4 sm:px-6">
           <Link href="/today" className="rounded-md">
             <Logo />
           </Link>
           <nav
             aria-label="Main"
-            className="hidden flex-1 items-center gap-1 text-sm md:flex"
+            className="hidden flex-1 items-center gap-1.5 text-sm md:flex"
           >
             <Suspense fallback={<NavLinks />}>
               <NavLinks highlightActive />
             </Suspense>
           </nav>
-          <div className="ml-auto md:ml-0">
+          <div className="ml-auto flex items-center gap-1 md:ml-0">
+            <ThemeToggle />
             <Suspense fallback={<Skeleton className="size-8 rounded-lg" />}>
               <CurrentUserMenu />
             </Suspense>
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-8 pb-28 sm:px-6 sm:pt-10 md:pb-10">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-28 sm:px-6 sm:pt-10 md:pb-10">
         {children}
       </main>
       <nav

@@ -21,7 +21,7 @@ const TONE: Record<Tone, { primary: string; secondary: string }> = {
   inverse: {
     primary: "bg-background text-foreground hover:bg-background/90",
     secondary:
-      "border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground dark:bg-transparent",
+      "border-cta-foreground/30 bg-transparent text-cta-foreground hover:bg-cta-foreground/10 hover:text-cta-foreground dark:bg-transparent",
   },
 };
 
