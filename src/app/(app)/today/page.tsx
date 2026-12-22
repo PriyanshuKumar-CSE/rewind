@@ -32,7 +32,7 @@ export const metadata: Metadata = { title: "Dashboard" };
 const FOCUS_COUNT = 5;
 const RECENT_COUNT = 5;
 const SECTION_CARD =
-  "rounded-xl bg-black/[0.03] p-5 backdrop-blur-[2px] dark:bg-black/20";
+  "rounded-xl bg-black/[0.06] p-5 backdrop-blur-[2px] dark:bg-black/20";
 
 function longDate(date: IsoDate) {
   return new Intl.DateTimeFormat("en-GB", {

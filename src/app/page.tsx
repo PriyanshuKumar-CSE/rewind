@@ -71,6 +71,12 @@ const PRINCIPLES: { icon: LucideIcon; title: string; body: string }[] = [
 /** Section headings share one serif style. */
 const H2 = "font-serif text-4xl leading-[1.05] tracking-tight sm:text-5xl";
 
+/** Alternating full-width warm bands in light mode (no tint in dark mode). */
+const FEATURE_PANEL = "w-full py-16 lg:py-20";
+const BAND_TINT = "bg-[#ECE9E0]/70 dark:bg-transparent";
+const FEATURE_GRID =
+  "mx-auto grid w-full max-w-6xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16";
+
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
     <p className="font-mono text-xs tracking-[0.14em] text-primary/90 uppercase">
@@ -118,7 +124,7 @@ export default function Home() {
         </section>
 
         {/* How it works */}
-        <section aria-labelledby="steps-heading">
+        <section aria-labelledby="steps-heading" className={BAND_TINT}>
           <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
             <Eyebrow>How it works</Eyebrow>
             <h2 id="steps-heading" className={cn(H2, "mt-3 max-w-2xl")}>
@@ -149,8 +155,8 @@ export default function Home() {
         </section>
 
         {/* Syllabus coverage */}
-        <section aria-labelledby="coverage-heading">
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-20">
+        <section aria-labelledby="coverage-heading" className={FEATURE_PANEL}>
+          <div className={FEATURE_GRID}>
             <div>
               <Eyebrow>Syllabus coverage</Eyebrow>
               <h2 id="coverage-heading" className={cn(H2, "mt-3")}>
@@ -184,8 +190,11 @@ export default function Home() {
         </section>
 
         {/* Past papers */}
-        <section aria-labelledby="papers-heading">
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-20">
+        <section
+          aria-labelledby="papers-heading"
+          className={cn(FEATURE_PANEL, BAND_TINT)}
+        >
+          <div className={FEATURE_GRID}>
             <div className="lg:order-2">
               <Eyebrow>Past papers</Eyebrow>
               <h2 id="papers-heading" className={cn(H2, "mt-3")}>
@@ -205,8 +214,8 @@ export default function Home() {
         </section>
 
         {/* Study plan */}
-        <section aria-labelledby="plan-heading">
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-20">
+        <section aria-labelledby="plan-heading" className={FEATURE_PANEL}>
+          <div className={FEATURE_GRID}>
             <div>
               <Eyebrow>Study plan</Eyebrow>
               <h2 id="plan-heading" className={cn(H2, "mt-3")}>
@@ -240,7 +249,7 @@ export default function Home() {
         </section>
 
         {/* Principles */}
-        <section aria-labelledby="principles-heading">
+        <section aria-labelledby="principles-heading" className={BAND_TINT}>
           <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
             <h2
               id="principles-heading"
@@ -268,7 +277,10 @@ export default function Home() {
         </section>
 
         {/* Closing call to action */}
-        <section aria-labelledby="cta-heading" className="px-5 pb-20 sm:px-8">
+        <section
+          aria-labelledby="cta-heading"
+          className="px-5 pt-16 pb-20 sm:px-8"
+        >
           <div className="relative isolate mx-auto w-full max-w-6xl overflow-hidden rounded-2xl bg-cta px-6 py-14 text-cta-foreground sm:px-12 sm:py-16">
             <h2
               id="cta-heading"
