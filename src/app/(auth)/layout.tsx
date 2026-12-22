@@ -56,7 +56,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
       </div>
 
       {/* Right 40%: solid opaque panel with form */}
-      <div className="flex flex-col bg-[#EAE6DC] p-6 sm:p-8 lg:p-12 dark:bg-[#1A1B14]">
+      <div className="flex flex-col bg-auth-panel p-6 sm:p-8 lg:p-12">
         <div className="flex items-center justify-between gap-4 lg:justify-end">
           <Link href="/" className="rounded-md text-[1.05rem] lg:hidden">
             <Logo />

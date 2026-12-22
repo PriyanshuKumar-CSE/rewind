@@ -92,7 +92,7 @@ function Links({
             className={cn(
               "rounded-md px-3.5 py-2 font-medium whitespace-nowrap transition-colors hover:text-primary",
               active
-                ? "bg-muted text-foreground dark:bg-transparent"
+                ? "bg-muted text-foreground"
                 : "text-muted-foreground",
             )}
           >

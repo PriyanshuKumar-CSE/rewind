@@ -36,6 +36,8 @@
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
+  --color-auth-panel: var(--auth-panel);
+  --color-band: var(--band);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
   --color-cta-foreground: var(--cta-foreground);
@@ -56,16 +58,18 @@
 :root {
   --background: #F7F5F0;
   --foreground: #1C1D17;
-  --card: #FAF9F5;
+  --card: #FFFEFA;
   --card-foreground: #1C1D17;
-  --popover: #FAF9F5;
+  --popover: #FFFEFA;
   --popover-foreground: #1C1D17;
   --primary: #565449;
-  --primary-foreground: #FAF9F5;
+  --primary-foreground: #FFFEFA;
   --cta: #565449;
-  --cta-foreground: #FAF9F5;
+  --cta-foreground: #FFFEFA;
   --secondary: #ECEAE3;
   --secondary-foreground: #1C1D17;
+  --auth-panel: #DFDAD0;
+  --band: #E6E3DC;
   --muted: #ECEAE3;
   --muted-foreground: #4D4B42;
   --accent: #ECEAE3;
@@ -108,6 +112,8 @@
   --cta-foreground: oklch(0.18 0.02 255);
   --secondary: #22231B;
   --secondary-foreground: #ECE9E5;
+  --auth-panel: #13140F;
+  --band: #181913;
   --muted: #22231B;
   --muted-foreground: #9A988E;
   --accent: #22231B;

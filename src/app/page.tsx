@@ -71,9 +71,9 @@ const PRINCIPLES: { icon: LucideIcon; title: string; body: string }[] = [
 /** Section headings share one serif style. */
 const H2 = "font-serif text-4xl leading-[1.05] tracking-tight sm:text-5xl";
 
-/** Alternating full-width warm bands in light mode (no tint in dark mode). */
+/** Alternating full-width warm bands in both light and dark mode. */
 const FEATURE_PANEL = "w-full py-16 lg:py-20";
-const BAND_TINT = "bg-[#ECE9E0]/70 dark:bg-transparent";
+const BAND_TINT = "bg-band/80";
 const FEATURE_GRID =
   "mx-auto grid w-full max-w-6xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16";
 

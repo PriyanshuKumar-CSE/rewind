@@ -21,7 +21,10 @@ const TOPICS: Topic[] = [
 export function CoveragePreview() {
   return (
     <figure className="w-full">
-      <div aria-hidden className="rounded-xl border bg-card">
+      <div
+        aria-hidden
+        className="rounded-xl border bg-card shadow-[0_2px_10px_rgba(28,29,23,0.05)] dark:shadow-none"
+      >
         <div className="flex items-baseline justify-between gap-2 border-b px-4 py-3.5">
           <span className="font-medium">Unit 3: Normalization</span>
           <span className="font-mono text-xs text-muted-foreground tabular-nums">

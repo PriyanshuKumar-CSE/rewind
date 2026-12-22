@@ -8,7 +8,10 @@ import { Search } from "lucide-react";
 export function SearchPreview() {
   return (
     <figure className="mx-auto w-full max-w-xl lg:mx-0">
-      <div aria-hidden className="rounded-xl border bg-card p-4 sm:p-5">
+      <div
+        aria-hidden
+        className="rounded-xl border bg-card p-4 shadow-[0_2px_10px_rgba(28,29,23,0.05)] sm:p-5 dark:shadow-none"
+      >
         <div className="flex items-center gap-2.5 border-b pb-3.5">
           <Search className="size-4 shrink-0 text-muted-foreground" />
           <span className="min-w-0 truncate text-sm text-foreground">

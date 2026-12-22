@@ -33,7 +33,10 @@ const EXAMS = [
 export function PlanPreview() {
   return (
     <figure className="w-full">
-      <div aria-hidden className="rounded-xl border bg-card p-4 sm:p-5">
+      <div
+        aria-hidden
+        className="rounded-xl border bg-card p-4 shadow-[0_2px_10px_rgba(28,29,23,0.05)] sm:p-5 dark:shadow-none"
+      >
         <div className="flex items-baseline justify-between gap-3">
           <span className="font-medium">Today</span>
           <span className="font-mono text-xs text-muted-foreground tabular-nums">
