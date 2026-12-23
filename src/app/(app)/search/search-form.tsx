@@ -37,7 +37,10 @@ export function SearchForm({ input, subjects }: Props) {
   ];
   const kindItems = [
     { value: ALL, label: "All types" },
-    ...RESOURCE_KINDS.map((k) => ({ value: k, label: RESOURCE_KIND_LABELS[k] })),
+    ...RESOURCE_KINDS.map((k) => ({
+      value: k,
+      label: RESOURCE_KIND_LABELS[k],
+    })),
   ];
 
   function submitSoon() {
@@ -94,7 +97,11 @@ export function SearchForm({ input, subjects }: Props) {
           >
             <SelectValue />
           </SelectTrigger>
-          <SelectContent align="start" alignItemWithTrigger={false} className="min-w-44">
+          <SelectContent
+            align="start"
+            alignItemWithTrigger={false}
+            className="min-w-44"
+          >
             {subjectItems.map((item) => (
               <SelectItem
                 key={item.value}
@@ -122,7 +129,11 @@ export function SearchForm({ input, subjects }: Props) {
           >
             <SelectValue />
           </SelectTrigger>
-          <SelectContent align="start" alignItemWithTrigger={false} className="min-w-40">
+          <SelectContent
+            align="start"
+            alignItemWithTrigger={false}
+            className="min-w-40"
+          >
             {kindItems.map((item) => (
               <SelectItem
                 key={item.value}

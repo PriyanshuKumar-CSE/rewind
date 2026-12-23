@@ -56,86 +56,86 @@
 }
 
 :root {
-  --background: #F7F5F0;
-  --foreground: #1C1D17;
-  --card: #FFFEFA;
-  --card-foreground: #1C1D17;
-  --popover: #FFFEFA;
-  --popover-foreground: #1C1D17;
+  --background: #f7f5f0;
+  --foreground: #1c1d17;
+  --card: #fffefa;
+  --card-foreground: #1c1d17;
+  --popover: #fffefa;
+  --popover-foreground: #1c1d17;
   --primary: #565449;
-  --primary-foreground: #FFFEFA;
+  --primary-foreground: #fffefa;
   --cta: #565449;
-  --cta-foreground: #FFFEFA;
-  --secondary: #ECEAE3;
-  --secondary-foreground: #1C1D17;
-  --auth-panel: #DFDAD0;
-  --band: #E6E3DC;
-  --muted: #ECEAE3;
-  --muted-foreground: #4D4B42;
-  --accent: #ECEAE3;
-  --accent-foreground: #1C1D17;
+  --cta-foreground: #fffefa;
+  --secondary: #eceae3;
+  --secondary-foreground: #1c1d17;
+  --auth-panel: #dfdad0;
+  --band: #e6e3dc;
+  --muted: #eceae3;
+  --muted-foreground: #4d4b42;
+  --accent: #eceae3;
+  --accent-foreground: #1c1d17;
   --destructive: oklch(0.577 0.245 27.325);
   --border: rgb(28 29 23 / 22%);
   --input: rgb(28 29 23 / 24%);
   --ring: rgb(86 84 73 / 28%);
   --chart-1: #565449;
-  --chart-2: #87A96B;
-  --chart-3: #B5AE9E;
+  --chart-2: #87a96b;
+  --chart-3: #b5ae9e;
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
-  --sidebar: #F2F0EA;
-  --sidebar-foreground: #1C1D17;
+  --sidebar: #f2f0ea;
+  --sidebar-foreground: #1c1d17;
   --sidebar-primary: #565449;
-  --sidebar-primary-foreground: #FAF9F5;
-  --sidebar-accent: #ECEAE3;
-  --sidebar-accent-foreground: #1C1D17;
+  --sidebar-primary-foreground: #faf9f5;
+  --sidebar-accent: #eceae3;
+  --sidebar-accent-foreground: #1c1d17;
   --sidebar-border: rgb(28 29 23 / 22%);
   --sidebar-ring: rgb(86 84 73 / 28%);
-  --success: #4F6E38;
-  --warning: #9A5B06;
+  --success: #4f6e38;
+  --warning: #9a5b06;
   --grain-opacity: 0.065;
   --paper-opacity: 0.18;
   --dot-opacity: 28%;
 }
 
 .dark {
-  --background: #11120D;
-  --foreground: #ECE9E5;
+  --background: #11120d;
+  --foreground: #ece9e5;
   --card: #181913;
-  --card-foreground: #ECE9E5;
+  --card-foreground: #ece9e5;
   --popover: #181913;
-  --popover-foreground: #ECE9E5;
+  --popover-foreground: #ece9e5;
   --primary: #decebe;
   --primary-foreground: oklch(0.18 0.02 255);
-  --cta: #D6CCC2;
+  --cta: #d6ccc2;
   --cta-foreground: oklch(0.18 0.02 255);
-  --secondary: #22231B;
-  --secondary-foreground: #ECE9E5;
-  --auth-panel: #13140F;
+  --secondary: #22231b;
+  --secondary-foreground: #ece9e5;
+  --auth-panel: #13140f;
   --band: #181913;
-  --muted: #22231B;
-  --muted-foreground: #9A988E;
-  --accent: #22231B;
-  --accent-foreground: #ECE9E5;
+  --muted: #22231b;
+  --muted-foreground: #9a988e;
+  --accent: #22231b;
+  --accent-foreground: #ece9e5;
   --destructive: oklch(0.704 0.191 22.216);
   --border: rgb(236 233 229 / 10%);
   --input: rgb(236 233 229 / 14%);
   --ring: rgb(222 206 190 / 35%);
   --chart-1: #decebe;
-  --chart-2: #87A96B;
-  --chart-3: #8F8D80;
+  --chart-2: #87a96b;
+  --chart-3: #8f8d80;
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --sidebar: #161712;
-  --sidebar-foreground: #ECE9E5;
+  --sidebar-foreground: #ece9e5;
   --sidebar-primary: #decebe;
-  --sidebar-primary-foreground: #11120D;
-  --sidebar-accent: #22231B;
-  --sidebar-accent-foreground: #ECE9E5;
+  --sidebar-primary-foreground: #11120d;
+  --sidebar-accent: #22231b;
+  --sidebar-accent-foreground: #ece9e5;
   --sidebar-border: rgb(236 233 229 / 10%);
   --sidebar-ring: rgb(222 206 190 / 35%);
-  --success: #87A96B;
+  --success: #87a96b;
   --warning: oklch(0.78 0.13 75);
   --grain-opacity: 0.045;
   --dot-opacity: 20%;
@@ -158,8 +158,10 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background-image: radial-gradient(color-mix(in srgb, var(--foreground) var(--dot-opacity), transparent) 1px,
-        transparent 1px);
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--foreground) var(--dot-opacity), transparent) 1px,
+      transparent 1px
+    );
     background-size: 28px 28px;
   }
 
@@ -194,7 +196,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   *,
   *::before,
   *::after {

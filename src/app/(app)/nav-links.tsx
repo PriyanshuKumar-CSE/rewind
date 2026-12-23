@@ -91,9 +91,7 @@ function Links({
             aria-current={active ? "page" : undefined}
             className={cn(
               "rounded-md px-3.5 py-2 font-medium whitespace-nowrap transition-colors hover:text-primary",
-              active
-                ? "bg-muted text-foreground"
-                : "text-muted-foreground",
+              active ? "bg-muted text-foreground" : "text-muted-foreground",
             )}
           >
             {label}

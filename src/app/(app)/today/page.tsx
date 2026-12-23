@@ -240,10 +240,7 @@ async function TodayData() {
               </div>
               <ol className="divide-y divide-border">
                 {focus.map((topic, index) => (
-                  <li
-                    key={topic.id}
-                    className="flex items-center gap-3 py-3"
-                  >
+                  <li key={topic.id} className="flex items-center gap-3 py-3">
                     <span
                       aria-hidden
                       className="w-5 font-mono text-xs text-muted-foreground tabular-nums"
