@@ -1,5 +1,4 @@
 import {
-  Check,
   Coins,
   type LucideIcon,
   MonitorSmartphone,
@@ -10,6 +9,7 @@ import { Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 
 import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
 import { HeaderActions, HeroActions } from "./_landing/auth-actions";
@@ -71,30 +71,39 @@ const PRINCIPLES: { icon: LucideIcon; title: string; body: string }[] = [
 /** Section headings share one serif style. */
 const H2 = "font-serif text-4xl leading-[1.05] tracking-tight sm:text-5xl";
 
+/** Alternating full-width warm bands in both light and dark mode. */
+const FEATURE_PANEL = "w-full py-16 lg:py-20";
+const BAND_TINT = "bg-band/80";
+const FEATURE_GRID =
+  "mx-auto grid w-full max-w-6xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16";
+
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-sm font-medium tracking-wide text-primary">{children}</p>
+    <p className="font-mono text-xs tracking-[0.14em] text-primary/90 uppercase">
+      {children}
+    </p>
   );
 }
 
 export default function Home() {
   return (
     <div className={cn(serif.variable, "flex flex-1 flex-col")}>
-      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-        <Link href="/" className="rounded-md text-[1.05rem]">
-          <Logo />
-        </Link>
-        <HeaderActions />
+      <header className="sticky top-0 z-20 bg-background/90 backdrop-blur-sm">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+          <Link href="/" className="rounded-md text-[1.05rem]">
+            <Logo />
+          </Link>
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <ThemeToggle />
+            <HeaderActions />
+          </div>
+        </div>
       </header>
 
       <main className="flex-1">
         {/* Hero */}
         <section className="relative isolate overflow-hidden">
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] [background-size:100%_2.25rem] [mask-image:radial-gradient(ellipse_80%_70%_at_30%_10%,black,transparent_75%)] opacity-70"
-          />
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-5 pt-12 pb-20 sm:px-8 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:pt-20 lg:pb-28">
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-5 pt-12 pb-16 sm:px-8 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-12 lg:pt-20 lg:pb-20">
             <div className="animate-in duration-700 fill-mode-both fade-in slide-in-from-bottom-3">
               <Eyebrow>Academic memory for students</Eyebrow>
               <h1 className="mt-4 font-serif text-[2.9rem] leading-[1.02] tracking-tight text-balance sm:text-6xl lg:text-[4.4rem]">
@@ -107,9 +116,6 @@ export default function Home() {
                 see what&apos;s covered and what isn&apos;t.
               </p>
               <HeroActions className="mt-9" />
-              <p className="mt-5 text-sm text-muted-foreground">
-                Free to use · Your files stay private
-              </p>
             </div>
             <div className="animate-in delay-150 duration-700 fill-mode-both fade-in slide-in-from-bottom-4">
               <SearchPreview />
@@ -118,28 +124,28 @@ export default function Home() {
         </section>
 
         {/* How it works */}
-        <section
-          aria-labelledby="steps-heading"
-          className="border-y bg-card/60"
-        >
-          <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 lg:py-24">
+        <section aria-labelledby="steps-heading" className={BAND_TINT}>
+          <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
             <Eyebrow>How it works</Eyebrow>
             <h2 id="steps-heading" className={cn(H2, "mt-3 max-w-2xl")}>
               From scattered files to a plan in four steps
             </h2>
-            <ol className="mt-12 grid gap-10 sm:grid-cols-2 md:gap-8 lg:grid-cols-4">
+            <ol className="mt-12 grid divide-y divide-border sm:grid-cols-2 sm:gap-8 sm:divide-y-0 lg:grid-cols-4 lg:gap-0 lg:divide-x">
               {STEPS.map((step, index) => (
-                <li key={step.title} className="border-t pt-6">
+                <li
+                  key={step.title}
+                  className="py-6 first:pt-0 last:pb-0 sm:py-0 lg:px-7 lg:first:pl-0 lg:last:pr-0"
+                >
                   <span
                     aria-hidden
-                    className="font-serif text-4xl text-primary tabular-nums"
+                    className="font-mono text-xs text-primary tabular-nums"
                   >
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <h3 className="mt-3 text-lg font-semibold tracking-tight">
+                  <h3 className="mt-3 text-base font-semibold tracking-tight">
                     {step.title}
                   </h3>
-                  <p className="mt-2 leading-relaxed text-muted-foreground">
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {step.body}
                   </p>
                 </li>
@@ -149,8 +155,8 @@ export default function Home() {
         </section>
 
         {/* Syllabus coverage */}
-        <section aria-labelledby="coverage-heading">
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-28">
+        <section aria-labelledby="coverage-heading" className={FEATURE_PANEL}>
+          <div className={FEATURE_GRID}>
             <div>
               <Eyebrow>Syllabus coverage</Eyebrow>
               <h2 id="coverage-heading" className={cn(H2, "mt-3")}>
@@ -161,17 +167,20 @@ export default function Home() {
                 topic connects to the pages in your notes and papers that
                 explain it.
               </p>
-              <ul className="mt-8 flex flex-col gap-4">
+              <ul className="mt-7 flex flex-col gap-3">
                 {[
                   "Paste the syllabus. Units and topics are drafted for you to check.",
                   "Each topic links straight to the pages that cover it.",
                   "Topics with no material are flagged, so revision starts with the gaps.",
                 ].map((point) => (
-                  <li key={point} className="flex gap-3">
-                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <Check aria-hidden className="size-3.5" />
+                  <li
+                    key={point}
+                    className="flex gap-3 text-[0.95rem] leading-relaxed text-muted-foreground"
+                  >
+                    <span aria-hidden className="text-primary">
+                      —
                     </span>
-                    <span className="leading-relaxed">{point}</span>
+                    <span>{point}</span>
                   </li>
                 ))}
               </ul>
@@ -181,8 +190,11 @@ export default function Home() {
         </section>
 
         {/* Past papers */}
-        <section aria-labelledby="papers-heading" className="bg-muted/40">
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-28">
+        <section
+          aria-labelledby="papers-heading"
+          className={cn(FEATURE_PANEL, BAND_TINT)}
+        >
+          <div className={FEATURE_GRID}>
             <div className="lg:order-2">
               <Eyebrow>Past papers</Eyebrow>
               <h2 id="papers-heading" className={cn(H2, "mt-3")}>
@@ -202,8 +214,8 @@ export default function Home() {
         </section>
 
         {/* Study plan */}
-        <section aria-labelledby="plan-heading">
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-28">
+        <section aria-labelledby="plan-heading" className={FEATURE_PANEL}>
+          <div className={FEATURE_GRID}>
             <div>
               <Eyebrow>Study plan</Eyebrow>
               <h2 id="plan-heading" className={cn(H2, "mt-3")}>
@@ -214,17 +226,20 @@ export default function Home() {
                 works out what to study each day, and shows you plainly when
                 something won&apos;t fit.
               </p>
-              <ul className="mt-8 flex flex-col gap-4">
+              <ul className="mt-7 flex flex-col gap-3">
                 {[
                   "Each topic's time is estimated from your material, how well you know it and how often it's asked.",
                   "Revision is kept for the days just before each exam.",
                   "Miss a day or move a session, and the plan fits the rest around it.",
                 ].map((point) => (
-                  <li key={point} className="flex gap-3">
-                    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <Check aria-hidden className="size-3.5" />
+                  <li
+                    key={point}
+                    className="flex gap-3 text-[0.95rem] leading-relaxed text-muted-foreground"
+                  >
+                    <span aria-hidden className="text-primary">
+                      —
                     </span>
-                    <span className="leading-relaxed">{point}</span>
+                    <span>{point}</span>
                   </li>
                 ))}
               </ul>
@@ -234,22 +249,25 @@ export default function Home() {
         </section>
 
         {/* Principles */}
-        <section aria-labelledby="principles-heading" className="border-t">
-          <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 lg:py-24">
+        <section aria-labelledby="principles-heading" className={BAND_TINT}>
+          <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
             <h2
               id="principles-heading"
               className={cn(H2, "max-w-2xl text-balance")}
             >
               Built to be trusted with a semester of work
             </h2>
-            <ul className="mt-12 grid gap-8 md:grid-cols-3">
+            <ul className="mt-12 grid divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
               {PRINCIPLES.map(({ icon: Icon, title, body }) => (
-                <li key={title}>
-                  <span className="flex size-10 items-center justify-center rounded-xl border bg-card text-primary shadow-xs">
-                    <Icon aria-hidden className="size-5" />
-                  </span>
-                  <h3 className="mt-4 font-semibold tracking-tight">{title}</h3>
-                  <p className="mt-1.5 leading-relaxed text-muted-foreground">
+                <li
+                  key={title}
+                  className="py-6 first:pt-0 last:pb-0 md:px-8 md:py-0 md:first:pl-0 md:last:pr-0"
+                >
+                  <Icon aria-hidden className="size-5 text-primary" />
+                  <h3 className="mt-4 text-base font-semibold tracking-tight">
+                    {title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {body}
                   </p>
                 </li>
@@ -259,19 +277,18 @@ export default function Home() {
         </section>
 
         {/* Closing call to action */}
-        <section aria-labelledby="cta-heading" className="px-5 pb-20 sm:px-8">
-          <div className="relative isolate mx-auto w-full max-w-6xl overflow-hidden rounded-3xl bg-primary px-6 py-16 text-primary-foreground sm:px-12 sm:py-20">
-            <div
-              aria-hidden
-              className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:100%_2.25rem] opacity-[0.07]"
-            />
+        <section
+          aria-labelledby="cta-heading"
+          className="px-5 pt-16 pb-20 sm:px-8"
+        >
+          <div className="relative isolate mx-auto w-full max-w-6xl overflow-hidden rounded-2xl bg-cta px-6 py-14 text-cta-foreground sm:px-12 sm:py-16">
             <h2
               id="cta-heading"
               className="max-w-2xl font-serif text-4xl leading-[1.05] tracking-tight text-balance sm:text-5xl"
             >
               Your next exam starts with what you already have.
             </h2>
-            <p className="mt-4 max-w-xl text-lg text-primary-foreground/80">
+            <p className="mt-4 max-w-xl text-lg text-cta-foreground/80">
               Upload a few PDFs and search them in under a minute.
             </p>
             <HeroActions className="mt-8" tone="inverse" />
@@ -279,20 +296,10 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t">
+      <footer>
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <div className="flex items-center gap-3">
-            <Logo className="text-foreground" />
-            <span>Made for students, at zero cost.</span>
-          </div>
-          <nav aria-label="Account" className="flex gap-5">
-            <Link href="/login" className="hover:text-foreground">
-              Sign in
-            </Link>
-            <Link href="/signup" className="hover:text-foreground">
-              Create an account
-            </Link>
-          </nav>
+          <Logo className="text-foreground" />
+          <span>Made for students, at zero cost.</span>
         </div>
       </footer>
     </div>

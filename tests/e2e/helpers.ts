@@ -1,16 +1,16 @@
 import { expect, type Page } from "@playwright/test";
 
 /**
- * Signs up a fresh account in the browser, checks it lands on Today, then
+ * Signs up a fresh account in the browser, checks it lands on the dashboard, then
  * opens Subjects, where most flows start.
  */
 export async function signUp(page: Page): Promise<string> {
   const email = `e2e-${crypto.randomUUID()}@example.test`;
   await page.goto("/signup");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("e2e-password-123");
+  await page.getByLabel("Password", { exact: true }).fill("e2e-password-123");
   await page.getByRole("button", { name: "Create account" }).click();
-  // The first sign-in renders Today, which can take a while on a cold dev server.
+  // The first sign-in renders the dashboard, which can take a while on a cold dev server.
   await expect(page).toHaveURL(/\/today$/, { timeout: 20_000 });
   await page.goto("/subjects");
   return email;

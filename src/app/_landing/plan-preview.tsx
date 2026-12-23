@@ -35,25 +35,22 @@ export function PlanPreview() {
     <figure className="w-full">
       <div
         aria-hidden
-        className="rounded-2xl border bg-card p-4 shadow-[0_24px_60px_-28px] shadow-primary/20 sm:p-5"
+        className="rounded-xl border bg-card p-4 shadow-[0_2px_10px_rgba(28,29,23,0.05)] sm:p-5 dark:shadow-none"
       >
         <div className="flex items-baseline justify-between gap-3">
           <span className="font-medium">Today</span>
-          <span className="text-xs text-muted-foreground tabular-nums">
-            1 of 3 done · 45 min of 2 h 15 min
+          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+            1/3 done · 45m of 2h 15m
           </span>
         </div>
-        <ul className="mt-3 divide-y rounded-xl border">
+        <ul className="mt-3 divide-y divide-border">
           {SESSIONS.map((session) => (
-            <li
-              key={session.title}
-              className="flex items-center gap-3 px-3 py-2.5"
-            >
+            <li key={session.title} className="flex items-center gap-3 py-2.5">
               <span
                 className={cn(
-                  "grid size-5 shrink-0 place-items-center rounded-full border-2",
+                  "grid size-4 shrink-0 place-items-center rounded-[4px] border",
                   session.done
-                    ? "border-success bg-success text-white"
+                    ? "border-success bg-success text-background"
                     : "border-muted-foreground/40",
                 )}
               >
@@ -72,25 +69,22 @@ export function PlanPreview() {
                   {session.subject}
                 </span>
               </span>
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {session.minutes} min
+              <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                {session.minutes}m
               </span>
             </li>
           ))}
         </ul>
-        <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="mt-4 grid grid-cols-2 gap-3 pt-1">
           {EXAMS.map((exam) => (
-            <div
-              key={exam.name}
-              className="flex items-center gap-3 rounded-xl border p-2.5"
-            >
+            <div key={exam.name} className="flex items-center gap-3 py-1">
               <span
                 className={cn(
-                  "flex w-10 shrink-0 flex-col items-center rounded-lg py-1",
+                  "flex w-10 shrink-0 flex-col items-center rounded-md py-1",
                   exam.days <= 3 ? "bg-warning/15" : "bg-muted",
                 )}
               >
-                <span className="text-base leading-none font-semibold tabular-nums">
+                <span className="font-mono text-sm leading-none font-semibold tabular-nums">
                   {exam.days}
                 </span>
                 <span className="text-[0.6rem] text-muted-foreground">
@@ -101,9 +95,9 @@ export function PlanPreview() {
                 <span className="block truncate text-xs font-medium">
                   {exam.name}
                 </span>
-                <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-muted">
+                <span className="mt-1.5 block h-1 overflow-hidden rounded-sm bg-muted">
                   <span
-                    className="block h-full rounded-full bg-success"
+                    className="block h-full rounded-sm bg-success"
                     style={{ width: `${exam.done}%` }}
                   />
                 </span>

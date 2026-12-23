@@ -1,7 +1,8 @@
 "use client";
 
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { fieldErrors, FormMessage } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
     copy.action,
     initialFormState,
   );
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <form
@@ -79,15 +81,31 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </Field>
         <Field data-invalid={Boolean(state.fieldErrors?.password)}>
           <FieldLabel htmlFor="password">Password</FieldLabel>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete={copy.passwordAutocomplete}
-            required
-            minLength={8}
-            aria-invalid={Boolean(state.fieldErrors?.password)}
-          />
+          <div className="relative">
+            <Input
+              id="password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete={copy.passwordAutocomplete}
+              required
+              minLength={8}
+              className="pr-10"
+              aria-invalid={Boolean(state.fieldErrors?.password)}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+              className="absolute inset-y-0 right-0 flex w-9 items-center justify-center rounded-r-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {showPassword ? (
+                <EyeOff aria-hidden className="size-4" />
+              ) : (
+                <Eye aria-hidden className="size-4" />
+              )}
+            </button>
+          </div>
           {mode === "signup" && (
             <FieldDescription>At least 8 characters.</FieldDescription>
           )}
@@ -101,7 +119,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         {copy.switchText}{" "}
         <Link
           href={copy.switchHref}
-          className="font-medium text-primary underline-offset-4 hover:underline"
+          className="font-medium text-foreground transition-colors hover:text-primary"
         >
           {copy.switchLink}
         </Link>

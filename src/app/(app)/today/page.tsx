@@ -26,11 +26,13 @@ import { RESOURCE_KIND_LABELS } from "@/lib/validation/resources";
 
 import { SessionRow } from "../planner/session-row";
 
-export const metadata: Metadata = { title: "Today" };
+export const metadata: Metadata = { title: "Dashboard" };
 
 /** Not-done topics shown under "Focus". */
 const FOCUS_COUNT = 5;
 const RECENT_COUNT = 5;
+const SECTION_CARD =
+  "rounded-xl bg-black/[0.06] p-5 backdrop-blur-[2px] dark:bg-black/20";
 
 function longDate(date: IsoDate) {
   return new Intl.DateTimeFormat("en-GB", {
@@ -49,10 +51,10 @@ function greeting(timeZone: string) {
       timeZone,
     }).format(new Date()),
   );
-  if (hour < 5) return "Up late";
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
+  if (hour < 5) return "Late night study session?";
+  if (hour < 12) return "Good morning! Ready to seize the day?";
+  if (hour < 17) return "Good afternoon. Let's make the daylight count!";
+  return "Good evening. Don't forget to take a break!";
 }
 
 async function TodayData() {
@@ -123,8 +125,10 @@ async function TodayData() {
     <>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm text-muted-foreground">{longDate(today)}</p>
-          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">
+          <p className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
+            {longDate(today)}
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-[1.7rem]">
             {greeting(timeZone)}
           </h1>
         </div>
@@ -142,7 +146,7 @@ async function TodayData() {
             type="search"
             aria-label="Search your notes"
             placeholder="Search your notes and papers"
-            className="h-9 pr-8 pl-8"
+            className="h-9 bg-card/60 pr-8 pl-8"
           />
           <kbd
             aria-hidden
@@ -153,71 +157,16 @@ async function TodayData() {
         </form>
       </header>
 
-      {setupLeft > 0 && (
-        <section
-          aria-labelledby="setup-heading"
-          className="mt-8 rounded-xl border bg-card p-5"
-        >
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="setup-heading" className="font-semibold">
-              Get set up
-            </h2>
-            <span className="text-xs text-muted-foreground">
-              {setup.length - setupLeft} of {setup.length} done
-            </span>
-          </div>
-          <ol className="mt-4 grid gap-2 sm:grid-cols-2">
-            {setup.map((step) => (
-              <li key={step.title}>
-                <Link
-                  href={step.href}
-                  className={cn(
-                    "group flex h-full items-start gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50",
-                    step.done && "border-dashed",
-                  )}
-                >
-                  {step.done ? (
-                    <CircleCheck
-                      aria-hidden
-                      className="mt-0.5 size-5 shrink-0 text-success"
-                    />
-                  ) : (
-                    <step.icon
-                      aria-hidden
-                      className="mt-0.5 size-5 shrink-0 text-primary"
-                    />
-                  )}
-                  <span className="min-w-0">
-                    <span
-                      className={cn(
-                        "block text-sm font-medium",
-                        step.done && "text-muted-foreground line-through",
-                      )}
-                    >
-                      {step.title}
-                      {step.done && <span className="sr-only"> (done)</span>}
-                    </span>
-                    <span className="block text-xs text-muted-foreground">
-                      {step.text}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
-        <div className="flex min-w-0 flex-col gap-8">
-          <section aria-labelledby="sessions-heading">
-            <div className="flex items-baseline justify-between gap-3 px-1">
-              <h2 id="sessions-heading" className="font-semibold">
+      <div className="mt-10 grid gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <section aria-labelledby="sessions-heading" className={SECTION_CARD}>
+            <div className="flex items-baseline justify-between gap-3 border-b pb-2.5">
+              <h2 id="sessions-heading" className="text-sm font-semibold">
                 Today&apos;s study
               </h2>
               {todays.length > 0 && (
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {doneToday.length} of {todays.length} done ·{" "}
+                <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                  {doneToday.length}/{todays.length} done ·{" "}
                   {formatMinutes(
                     doneToday.reduce((sum, s) => sum + s.minutes, 0),
                   )}{" "}
@@ -228,7 +177,7 @@ async function TodayData() {
             </div>
             {todays.length > 0 ? (
               <>
-                <ul className="mt-2 divide-y rounded-xl border bg-card">
+                <ul className="divide-y divide-border">
                   {todays.map((session) => (
                     <SessionRow
                       key={session.id}
@@ -238,14 +187,14 @@ async function TodayData() {
                   ))}
                 </ul>
                 {doneToday.length === todays.length && (
-                  <p className="mt-2 px-1 text-sm text-success">
+                  <p className="mt-3 text-sm text-success">
                     All done for today. Well earned.
                   </p>
                 )}
               </>
             ) : (
-              <div className="mt-2 rounded-xl border border-dashed px-4 py-8 text-center">
-                <p className="text-sm text-muted-foreground">
+              <div className="pt-5">
+                <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
                   {hasPlan
                     ? "Nothing planned today. Rest, or get ahead on tomorrow."
                     : "No study plan yet. Add exam dates and your free time, and Rewind plans each day for you."}
@@ -265,11 +214,14 @@ async function TodayData() {
               </div>
             )}
             {missed.length > 0 && (
-              <p className="mt-2 px-1 text-sm text-muted-foreground">
+              <p className="mt-3 text-sm text-muted-foreground">
                 {missed.length === 1
                   ? "1 missed session."
                   : `${missed.length} missed sessions.`}{" "}
-                <Link href="/planner" className="font-medium underline">
+                <Link
+                  href="/planner"
+                  className="font-medium text-foreground transition-colors hover:text-primary"
+                >
                   Fit {missed.length === 1 ? "it" : "them"} back in
                 </Link>
               </p>
@@ -277,26 +229,23 @@ async function TodayData() {
           </section>
 
           {focus.length > 0 && (
-            <section aria-labelledby="focus-heading">
-              <div className="px-1">
-                <h2 id="focus-heading" className="font-semibold">
+            <section aria-labelledby="focus-heading" className={SECTION_CARD}>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-2.5">
+                <h2 id="focus-heading" className="text-sm font-semibold">
                   Focus topics
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  Asked most in your past papers, and not done yet.
+                  Most asked in past papers
                 </p>
               </div>
-              <ol className="mt-2 divide-y rounded-xl border bg-card">
+              <ol className="divide-y divide-border">
                 {focus.map((topic, index) => (
-                  <li
-                    key={topic.id}
-                    className="flex items-center gap-3 px-4 py-2.5"
-                  >
+                  <li key={topic.id} className="flex items-center gap-3 py-3">
                     <span
                       aria-hidden
-                      className="w-4 text-right text-xs text-muted-foreground tabular-nums"
+                      className="w-5 font-mono text-xs text-muted-foreground tabular-nums"
                     >
-                      {index + 1}
+                      {String(index + 1).padStart(2, "0")}
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">
@@ -305,7 +254,7 @@ async function TodayData() {
                       <p className="truncate text-xs text-muted-foreground">
                         <Link
                           href={`/subjects/${topic.subjectId}`}
-                          className="hover:text-foreground hover:underline"
+                          className="transition-colors hover:text-foreground"
                         >
                           {topic.subjectName}
                         </Link>{" "}
@@ -320,21 +269,27 @@ async function TodayData() {
           )}
         </div>
 
-        <aside className="flex flex-col gap-8">
-          <section aria-labelledby="exams-heading">
-            <h2 id="exams-heading" className="px-1 font-semibold">
+        <aside className="flex flex-col gap-5">
+          <section aria-labelledby="exams-heading" className={SECTION_CARD}>
+            <h2
+              id="exams-heading"
+              className="border-b pb-2.5 text-sm font-semibold"
+            >
               Exams
             </h2>
             {exams.length > 0 ? (
-              <ul className="mt-2 flex flex-col gap-2">
+              <ul className="divide-y divide-border">
                 {exams.map((subject) => (
                   <ExamCard key={subject.id} subject={subject} today={today} />
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+              <p className="pt-4 text-sm leading-relaxed text-muted-foreground">
                 No upcoming exams.{" "}
-                <Link href="/planner" className="font-medium underline">
+                <Link
+                  href="/planner"
+                  className="font-medium text-foreground transition-colors hover:text-primary"
+                >
                   Add exam dates
                 </Link>{" "}
                 to count down and plan.
@@ -342,22 +297,22 @@ async function TodayData() {
             )}
           </section>
 
-          <section aria-labelledby="recent-heading">
-            <div className="flex items-baseline justify-between px-1">
-              <h2 id="recent-heading" className="font-semibold">
+          <section aria-labelledby="recent-heading" className={SECTION_CARD}>
+            <div className="flex items-baseline justify-between border-b pb-2.5">
+              <h2 id="recent-heading" className="text-sm font-semibold">
                 Recent files
               </h2>
               {files.length > 0 && (
                 <Link
                   href="/library"
-                  className="text-xs text-muted-foreground hover:text-foreground hover:underline"
+                  className="text-xs text-muted-foreground transition-colors hover:text-foreground"
                 >
                   All files
                 </Link>
               )}
             </div>
             {files.length > 0 ? (
-              <ul className="mt-2 divide-y rounded-xl border bg-card">
+              <ul className="mt-1 divide-y divide-border">
                 {files.slice(0, RECENT_COUNT).map((file) => (
                   <RecentFile
                     key={file.id}
@@ -369,14 +324,81 @@ async function TodayData() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
+              <p className="pt-4 text-sm text-muted-foreground">
                 Nothing uploaded yet.{" "}
-                <Link href="/library" className="font-medium underline">
+                <Link
+                  href="/library"
+                  className="font-medium text-foreground transition-colors hover:text-primary"
+                >
                   Upload notes
                 </Link>
               </p>
             )}
           </section>
+
+          {setupLeft > 0 && (
+            <section aria-labelledby="setup-heading" className={SECTION_CARD}>
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 id="setup-heading" className="text-sm font-semibold">
+                  Get set up
+                </h2>
+                <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                  {setup.length - setupLeft}/{setup.length}
+                </span>
+              </div>
+              <div
+                aria-hidden
+                className="mt-2.5 h-0.5 w-full overflow-hidden rounded-full bg-border"
+              >
+                <div
+                  className="h-full bg-success transition-all"
+                  style={{
+                    width: `${((setup.length - setupLeft) / setup.length) * 100}%`,
+                  }}
+                />
+              </div>
+              <ol className="mt-2 divide-y divide-border">
+                {setup.map((step) => (
+                  <li key={step.title}>
+                    <Link
+                      href={step.href}
+                      className="group -mx-2 flex items-start gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-card/70"
+                    >
+                      {step.done ? (
+                        <CircleCheck
+                          aria-hidden
+                          className="mt-0.5 size-4 shrink-0 text-success"
+                        />
+                      ) : (
+                        <step.icon
+                          aria-hidden
+                          className="mt-0.5 size-4 shrink-0 text-primary"
+                        />
+                      )}
+                      <span className="min-w-0 flex-1">
+                        <span
+                          className={cn(
+                            "block truncate text-sm",
+                            step.done
+                              ? "text-muted-foreground line-through"
+                              : "font-medium text-foreground",
+                          )}
+                        >
+                          {step.title}
+                          {step.done && (
+                            <span className="sr-only"> (done)</span>
+                          )}
+                        </span>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {step.text}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
         </aside>
       </div>
     </>
@@ -423,18 +445,18 @@ function ExamCard({
     <li>
       <Link
         href={`/subjects/${subject.id}`}
-        className="flex items-center gap-4 rounded-xl border bg-card p-3 transition-colors hover:bg-muted/50"
+        className="-mx-2 flex items-center gap-3.5 rounded-lg px-2 py-3 transition-colors hover:bg-card/70"
       >
         <div
           className={cn(
-            "flex w-12 shrink-0 flex-col items-center rounded-lg py-1.5",
+            "flex w-11 shrink-0 flex-col items-center rounded-md py-1.5",
             days <= 3 ? "bg-warning/15" : "bg-muted",
           )}
         >
-          <span className="text-lg leading-none font-semibold tabular-nums">
+          <span className="font-mono text-base leading-none font-semibold tabular-nums">
             {days}
           </span>
-          <span className="mt-0.5 text-[0.65rem] text-muted-foreground">
+          <span className="mt-0.5 text-[0.62rem] text-muted-foreground">
             {days === 1 ? "day" : "days"}
           </span>
         </div>
@@ -444,7 +466,7 @@ function ExamCard({
             {days === 0 && <span className="text-primary"> · today</span>}
           </p>
           <div
-            className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted"
+            className="mt-1.5 h-1 overflow-hidden rounded-sm bg-muted"
             role="progressbar"
             aria-label={`${subject.name} topics done`}
             aria-valuenow={share}
@@ -452,12 +474,12 @@ function ExamCard({
             aria-valuemax={100}
           >
             <div
-              className="h-full rounded-full bg-success"
+              className="h-full rounded-sm bg-success"
               style={{ width: `${share}%` }}
             />
           </div>
-          <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-            {done} of {total} topics done
+          <p className="mt-1 font-mono text-[0.7rem] text-muted-foreground tabular-nums">
+            {done}/{total} topics
           </p>
         </div>
       </Link>
@@ -476,7 +498,7 @@ function RecentFile({
     <li>
       <Link
         href={`/library/${file.id}`}
-        className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/50"
+        className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-card/70"
       >
         <FileText
           aria-hidden

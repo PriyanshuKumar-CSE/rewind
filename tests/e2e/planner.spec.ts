@@ -34,8 +34,8 @@ test("plan study before an exam and tick off today's sessions", async ({
   await syllabusDialog.getByRole("button", { name: "Save syllabus" }).click();
   await expect(syllabusDialog).toBeHidden();
 
-  // Today walks a new student through setup.
-  await page.getByRole("link", { name: "Today" }).click();
+  // The dashboard walks a new student through setup.
+  await page.getByRole("link", { name: "Dashboard" }).click();
   await expect(page.getByRole("heading", { name: "Get set up" })).toBeVisible();
   await page.getByRole("link", { name: "Plan my study" }).click();
 
@@ -56,7 +56,7 @@ test("plan study before an exam and tick off today's sessions", async ({
   const today = page.getByRole("region", { name: /^Today/ });
   await expect(today.getByRole("listitem").first()).toBeVisible();
 
-  // Tick off the first session, then see it on Today.
+  // Tick off the first session, then see it on the dashboard.
   const first = today.getByRole("button", { name: /^Mark “.+” done$/ }).first();
   const title = (await first.getAttribute("aria-label"))!.slice(6, -6);
   await first.click();
@@ -64,12 +64,12 @@ test("plan study before an exam and tick off today's sessions", async ({
     today.getByRole("button", { name: `Mark “${title}” not done` }),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "Today" }).click();
-  await expect(page.getByText(/^1 of \d+ done/)).toBeVisible();
+  await page.getByRole("link", { name: "Dashboard" }).click();
+  await expect(page.getByText(/^1\/\d+ done/)).toBeVisible();
 
   // Marking a topic done takes it out of the plan.
   await page.goto("/planner/topics");
-  const progress = page.getByLabel("Progress on Paging");
+  const progress = page.getByRole("combobox", { name: "Progress on Paging" });
   await progress.selectOption({ label: "Done" });
   await expect(
     page.getByText("Marked done. Its planned sessions are cleared."),

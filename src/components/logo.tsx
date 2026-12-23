@@ -8,7 +8,7 @@ export function LogoMark({ className }: { className?: string }) {
       aria-hidden
       className={cn("size-6 shrink-0", className)}
     >
-      <rect width="24" height="24" rx="6.5" className="fill-primary" />
+      <rect width="24" height="24" rx="5.5" className="fill-primary" />
       <path
         d="M11.6 7.6 6.4 12l5.2 4.4zM17.8 7.6 12.6 12l5.2 4.4z"
         className="fill-primary-foreground"
