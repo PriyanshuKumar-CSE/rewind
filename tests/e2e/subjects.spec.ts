@@ -8,13 +8,13 @@ test("signed-out visitors sign in, then return where they were", async ({
   const email = await signUp(page);
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
 
   await page.goto("/planner");
   await expect(page).toHaveURL(/\/login\?next=%2Fplanner$/);
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("e2e-password-123");
+  await page.getByLabel("Password", { exact: true }).fill("e2e-password-123");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/planner$/);
 });
@@ -24,7 +24,7 @@ test("sign-in shows a clear error for wrong credentials and keeps the email", as
 }) => {
   await page.goto("/login");
   await page.getByLabel("Email").fill("nobody@example.test");
-  await page.getByLabel("Password").fill("wrong-password");
+  await page.getByLabel("Password", { exact: true }).fill("wrong-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(
     page.getByRole("alert").filter({ hasText: "don't match an account" }),
@@ -100,5 +100,5 @@ test("a new student can organise semesters and subjects", async ({ page }) => {
   // Sign out.
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
 });
